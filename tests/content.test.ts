@@ -161,3 +161,23 @@ test('strict errors identify the source, fields and JSON rows, including unpubli
   assert.ok((await validateSource(directory, liveDay)).some((issue) => issue.id === 'sentinel-hidden-event' && issue.field === 'photos'));
   for (const issue of issues) assert.equal(issue.severity, 'error');
 });
+
+test('homepage illustration references follow the shared image rules', async (t) => {
+  const { directory, dispose } = await fixtureWorkspace({ populated: false });
+  t.after(dispose);
+  const file = 'src/content/pages/home.md';
+  const home = path.join(directory, file);
+  const markdown = await readFile(home, 'utf8');
+  for (const { src, diagnostic } of [
+    { src: '../../assets/hero/missing.webp', diagnostic: /does not exist/ },
+    { src: '../../../masino-lab-phase3/reference/approved-hero.png', diagnostic: /inside src\/assets/ },
+  ]) {
+    await writeFile(home, markdown.replace('../../assets/hero/masino-lab-hero.webp', src));
+    const [issue] = await validateSource(directory, liveDay);
+    assert.equal(issue.path, file);
+    assert.equal(issue.id, 'home');
+    assert.equal(issue.field, 'image.src');
+    assert.equal(issue.severity, 'error');
+    assert.match(issue.message, diagnostic);
+  }
+});

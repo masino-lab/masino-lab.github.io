@@ -3,13 +3,15 @@ interface Props {
   title: string;
   intro?: string;
   home?: boolean;
+  affiliation?: string;
 }
 
-const { title, intro, home = false } = Astro.props;
+const { title, intro, home = false, affiliation } = Astro.props;
 ---
 
 <section class:list={['hero', { 'hero-home': home }]}>
   <div class="wrap hero-inner">
+    {affiliation && <p class="hero-affiliation">{affiliation}</p>}
     <h1>{title}</h1>
     {intro && <p>{intro}</p>}
     <slot />

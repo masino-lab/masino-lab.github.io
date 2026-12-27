@@ -24,7 +24,7 @@ const image = z.strictObject({
 });
 const photo = image.extend({ caption: text });
 
-export const themeIcons = ['network', 'layers', 'spark'] as const;
+export const themeIcons = ['network', 'scan-search', 'workflow', 'layers', 'spark'] as const;
 
 export const schemas = {
   projects: z.strictObject({
@@ -120,7 +120,9 @@ export const schemas = {
     order,
     icon: z.enum(themeIcons).optional(),
   }),
-  pages: z.strictObject({ id, title: text, description: text, intro: text.optional() }),
+  pages: z.strictObject({
+    id, title: text, description: text, intro: text.optional(), image: image.optional(),
+  }),
   site: z.strictObject({
     name: text,
     tagline: text,

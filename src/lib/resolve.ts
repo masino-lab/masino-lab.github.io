@@ -163,6 +163,7 @@ export function resolveContent(records: ContentData) {
   return {
     site,
     home: pages.get('home'),
+    biomedical: pages.get('biomedical-science'),
     collaboration: pages.get('collaboration'),
     homeThemes: themes.filter((theme) => theme.data.showOnHome),
     pi: pi && personView(pi),

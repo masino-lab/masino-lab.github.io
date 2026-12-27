@@ -1,6 +1,7 @@
 # Masino Lab website — Site plan
 
-**Status:** Owner-approved architecture and Phase 2 foundation scope  
+**Status:** Owner-approved architecture, homepage narrative, and Phase 3 visual direction
+
 **Target domain:** https://masinolab.com/  
 **Companion website:** https://aaronmasino.com/  
 **Scope:** Replacement laboratory website; maintain the existing site until the replacement is approved.
@@ -11,32 +12,24 @@ Build a modern, maintainable laboratory website that communicates the group's co
 
 The personal website describes Aaron Masino's professional identity, methodological agenda, leadership, teaching, and complete CV. The lab site describes the group's actual projects, contributors, research outputs, and laboratory life. Link the two rather than duplicate their content. Do not reproduce the personal CV, individual teaching pages, or AIRISE leadership narrative.
 
-### Working editorial direction
+### Homepage narrative
 
 **Name:** Masino Lab  
-**Proposed tagline:** Advancing artificial intelligence for scientific discovery
+**Tagline:** Advancing artificial intelligence for scientific discovery
 
-Working homepage mission (to be refined and approved in Phase 3):
+Keep the approved hero introduction, illustration details, and mission in `src/content/pages/home.md`. The separate `biomedical-science.md` narrative describes biomedicine as the principal application domain and the relevance of the methodology across scientific disciplines. The `collaboration.md` narrative addresses prospective collaborators and students. Keep the lab name, affiliation, and tagline in `src/data/site.json`.
 
-> The Masino Lab develops artificial intelligence methods that integrate scientific knowledge with observational data to advance discovery, inference, and decision-making.
->
-> Our research investigates how structured knowledge can inform AI representations, learning, and reasoning, particularly when available information is incomplete, heterogeneous, or uncertain.
->
-> Much of our work is motivated by challenging problems in biomedical science, including rare genetic disorders, computational phenotyping, and clinical decision support. However, the methodological questions motivating our research extend across scientific disciplines, and we welcome collaborations that bring together complementary expertise in AI and domain science.
->
-> Based at Clemson University, our interdisciplinary research group is committed to scientific rigor, open science, reproducible research, and the development of the next generation of AI researchers.
+Do not assert non-biomedical projects, collaborations, grants, or results that have not been confirmed. Distinguish active, completed, and emerging research. Avoid publishing confidential proposals or unpublished findings without approval.
 
-Present the methodological questions as broadly applicable. Do not assert non-biomedical projects, collaborations, grants, or results that have not been confirmed. Distinguish active, completed, and emerging research; avoid publishing confidential proposals or unpublished findings without approval.
+### Research directions
 
-### Preliminary research themes
+The three approved methodological themes live in `src/data/research-themes.json`.
 
-The homepage should use a small number of enduring research themes, distinct from individual projects. Initial candidates:
+- Knowledge-informed representation learning (`knowledge-informed-ai`, `network`).
+- Inference under incomplete information (`inference-under-incomplete-information`, `scan-search`).
+- Sequential decision-making and scientific discovery (`sequential-decision-making`, `workflow`), an emerging direction.
 
-- Knowledge-informed AI: scientific knowledge, structured representations, and learning.
-- Inference and decision-making: reasoning and sequential decisions under incomplete information.
-- Biomedical discovery: human genetics, rare disease, phenotyping, and clinical AI.
-
-These are provisional editorial categories, not an inventory of approved projects. Refine labels, descriptions, and project mappings with the owner after reviewing the actual project portfolio. Projects may span methodological and application themes. Do not force all projects into biomedical categories.
+Confirm project mappings with the owner after reviewing the actual portfolio. Projects may span themes.
 
 ## 2. Information architecture
 
@@ -52,8 +45,8 @@ Primary navigation order: Research, People, Gallery, News. Lab name links to Hom
 
 ### Home
 
-- Clear hero with lab identity, tagline, brief research proposition, and links to Research and People.
-- Mission and research themes from editable content, not hardcoded in components.
+- Hero with lab affiliation, tagline, research proposition, links to Research and People, and the approved 2:1 illustration beneath the text.
+- Mission, three research directions, and the biomedical application narrative from editable content.
 - Automatically show up to six most recent eligible news items (configurable); date, title, concise summary, optional thumbnail and useful link.
 - Link to the complete news archive. Respect independent news/home/gallery visibility controls.
 - Concise collaboration and prospective student information using owner-approved wording; no unsupported position openings or promises.
@@ -87,13 +80,14 @@ Primary navigation order: Research, People, Gallery, News. Lab name links to Hom
 A contemporary scientific aesthetic rather than a traditional faculty sidebar or commercial AI startup landing page. Visually related to the personal website but independently designed.
 
 - Full-width header and hero; constrained readable content widths; reusable section layouts; generous whitespace; clear heading hierarchy.
-- Light-first body with a dark slate hero/header accent; no requirement for a separate theme switcher in v1. If one is proposed, assess maintenance and accessibility before implementation.
-- Starting design tokens (not final contrast-approved text/background pairings): deep slate `#202638`, purple `#65518F`, copper `#D39B70`, off-white `#F5F6F8`, white `#FFFFFF`. Use subtle Clemson-inspired accents without presenting the site as an official university property. Verify any applicable branding requirements before using official marks.
+- Off-white (`#F5F7FA`) body and white header with a midnight (`#101C2C`) hero and footer. Use slate (`#283747`) text, steel (`#A8B8C8`) secondary text on midnight, and brand teal (`#398F91`) for decorative accents.
+- Use accessible teal (`#236E70`) for text links on light surfaces and white-text buttons, and light teal (`#75C5C5`) for dark-surface links and focus. Shared tokens are in `src/styles/site.css`.
 - Clean sans-serif typography using a system stack or properly licensed, locally hosted fonts; avoid unnecessary external font dependencies.
 - Restrained graph/knowledge-network motif, authentic lab photography, owner-approved scientific diagrams. No generic robot/brain stock art, distracting animation, decorative data implying research findings, or invented portraits.
 - Standard responsive CSS Grid/Flexbox, accessible navigation, clear focus states, comfortable touch targets, meaningful link labels, and reduced-motion support.
 - Target WCAG 2.2 AA where applicable; test contrast rather than assume palette colors pass. Responsive images, appropriate dimensions, optimized thumbnails and lazy loading below the fold; avoid cropping scientific figures.
-- Start with a simple text wordmark. A bespoke logo is optional and requires separate owner approval.
+- Use the compact network wordmark from `src/assets/brand/` in the shared header and footer, with Clemson affiliation as separate text. The standalone affiliation lockup is reserved for review and separately approved uses.
+- Keep the approved WebP in `src/assets/hero/`. Render it at its original 2:1 proportions with a visible text equivalent and full-size link. Theme icons use the finite registry in `src/lib/schemas.ts` and local artwork in `src/assets/icons/`.
 
 ## 4. Technical architecture
 
@@ -156,7 +150,7 @@ Develop exclusively on `astro-redesign` in the existing `masino-lab/masino-lab.g
 | --- | --- | --- |
 | 1 — Planning and architecture | Review specifications; assess local environment; identify ambiguities, implementation risks and dependency choices | Approve technical plan and scope |
 | 2 — Design and technical foundation | Initialize Astro, schemas/validator, reusable layout, responsive styling, navigation, route shells, fixture-based behavior tests, documentation | Approve design and content model implementation |
-| 3 — Homepage | Refine mission/tagline/themes, configure homepage narrative and latest news rendering | Approve public messaging and layout |
+| 3 — Homepage and Laboratory Identity | Integrate the approved narrative, research directions, illustrated hero and shared identity | Review the implemented homepage and vector wordmark |
 | 4 — Research and projects | Inventory confirmed projects, descriptions, scholarly outputs, figures, cross-links | Approve public project records and attribution |
 | 5 — People | Populate current members, PI and alumni; permissions, headshots and associations | Approve personnel content and photos |
 | 6 — News and gallery | Populate approved event records, archive and gallery; verify visibility controls and image optimization | Approve event copy and photos |
@@ -188,4 +182,4 @@ Routine content changes should require only Markdown, JSON and image edits. The 
 - Personal site: https://aaronmasino.com/ (related identity, not a source for unverified lab claims).
 - Official Astro documentation: https://docs.astro.build/en/guides/content-collections/ ; https://docs.astro.build/en/guides/images/ ; https://docs.astro.build/en/guides/deploy/github/ .
 
-Open for later phases: final theme labels and mission copy, real project and personnel inventory, photo permissions, final typography and component design, confirmation of authenticated Pages settings, and the choice of a post-launch publication trigger.
+Open for later phases: real project and personnel inventory, photo permissions, confirmation of authenticated Pages settings, and the choice of a post-launch publication trigger.

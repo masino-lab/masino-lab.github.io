@@ -1,6 +1,6 @@
 # Masino Lab website
 
-Astro source for [masinolab.com](https://masinolab.com/). Redesign work goes on `astro-redesign` in the existing repository. `main` serves the legacy site until the approved release. The Phase 2 site contains only minimal approved identity configuration. The displayed tagline, “Artificial intelligence research,” is provisional.
+Astro source for [masinolab.com](https://masinolab.com/). Redesign work goes on `astro-redesign` in the existing repository. `main` serves the legacy site until the approved release. Phase 3 adds the approved homepage narrative, three research directions, and the Masino Lab visual identity.
 
 ## Local setup
 
@@ -29,7 +29,7 @@ npm ci
 | `npm run build` | Run strict validation before generating the static site in `dist/`. |
 | `npm run preview` | Serve the generated production build locally. |
 
-Fixture preview copies the site and `tests/fixtures/src/` into a temporary directory and links the installed dependencies. The console prints the temporary path for experiments. Edit actual content under `src/` using `npm run dev`. Edit the temporary copy if testing changes in an open fixture preview. Relaunch fixture preview to pick up changes to the source fixture files or shared layouts. The temporary workspace is cleaned up when the fixture command stops normally or receives Ctrl-C.
+Fixture preview copies the site into a temporary directory, substitutes the synthetic content from `tests/fixtures/src/`, and links the installed dependencies. The console prints the temporary path for experiments. Edit actual content under `src/` using `npm run dev`. Edit the temporary copy if testing changes in an open fixture preview. Relaunch fixture preview to pick up changes to the source fixture files or shared layouts. The temporary workspace is cleaned up when the fixture command stops normally or receives Ctrl-C.
 
 Content add, edit, rename, and delete operations refresh the running dev server. Reload the browser if it does not refresh automatically. If a structural error is introduced while editing, the loader reports it and keeps the previous valid collection snapshot until it can load the corrected files. At startup a structural error can prevent preview. Changes to Astro configuration or the canonical URL may restart the dev server. Strict builds always rescan the source files and fail on structural and dangling-reference errors. Astro may warn about empty collections in the fixture-free foundation build. The content validator treats empty collections as valid.
 
@@ -45,12 +45,19 @@ Copy the appropriate starter from [templates/](templates/) and replace all sampl
 | Add news | Copy `templates/news.md` to `src/content/news/<id>.md`. Use a quoted calendar date and enter an approved summary or Markdown body for the news feed. |
 | Add a gallery-only event | Copy `templates/gallery-event.md` to the same news directory. Add a photo with approved alt text and caption, and enable `showInGallery`. Keep `showOnHome` and `showInNews` false for a gallery-only event. |
 | Add a scholarly output | Copy the JSON object in `templates/scholarly-output.json` into the array in `src/data/publications.json`. Replace all sample values, preserve author order, and include at least one valid project ID before publishing. |
-| Update the homepage | Edit `src/content/pages/home.md` for the mission and `collaboration.md` in that directory for collaboration or recruiting copy. Use those filenames and matching IDs when creating them. Edit the name, tagline, affiliation, and feed limit in `src/data/site.json`. Add or edit themes in `src/data/research-themes.json`. |
+| Update the homepage | Edit `src/content/pages/home.md` for the mission, SEO description, hero intro and illustration details. Edit `biomedical-science.md` and `collaboration.md` in that directory for their respective sections. Keep each record ID. Edit the name, tagline, affiliation, approved contact email, and feed limit in `src/data/site.json`. |
+| Update research directions | Edit `src/data/research-themes.json`. Keep the approved IDs `knowledge-informed-ai`, `inference-under-incomplete-information`, and `sequential-decision-making` so project associations survive title changes. |
 | Retitle, hide, or archive | Edit the title and keep the ID. Set `published: false` to hide a record. Set a project’s `status` to `completed` or `archived` to keep its public history and anchor. |
 | Delist news from Home | Set `showOnHome: false`. The archive and gallery use independent flags. Eligible older news fills the slot automatically. |
 | Delete a record | Remove its source file or JSON object. Run validation to find incoming references, and remove or reassign each one. Remove an asset only after checking all records that use it. The next approved release removes the old public page content. |
 
 Keep IDs stable and use lowercase letters, digits, and single hyphens. Put approved photos and figures in `src/assets/people/`, `src/assets/projects/`, or `src/assets/gallery/` and refer to them from the Markdown file using relative paths such as `../../assets/gallery/event.jpg`. Keep meaningful alt text and credits where appropriate. Project membership comes from people records, and output and event associations come from their own records. The public views omit hidden targets and empty optional sections.
+
+## Maintain the laboratory identity
+
+- The homepage hero uses the approved `src/assets/hero/masino-lab-hero.webp` at its original 2:1 proportions. Its optional `image` in `home.md` follows the shared `src`, `alt`, `caption`, and `credit` format and asset validation rules. Keep the alt text and a visible caption that conveys the diagram labels when replacing the image. The same full-resolution asset supplies the homepage social preview.
+- The white header and midnight footer use the appropriate compact SVG wordmark in `src/assets/brand/`. Clemson affiliation is separate text. Keep the full lockups, original raster references, and handoff preview outside `public/`. The simplified favicon and its fallbacks are in `public/`.
+- Shared palette tokens live in `src/styles/site.css`. Use midnight, slate, steel, and off-white for surfaces and text, and the semantic teal variants for contrast. The theme icon registry in `src/lib/schemas.ts` accepts `network`, `scan-search`, and `workflow` using SVGs in `src/assets/icons/`, plus the Phase 2 `layers` and `spark` keys. Keep the Lucide license notice with the supplied geometry.
 
 ## Development and production
 

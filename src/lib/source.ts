@@ -168,8 +168,8 @@ export async function readCollection<K extends CollectionName>(root: string, col
       }
     }
 
-    if (collection === 'projects' || collection === 'people') {
-      const { image } = check.data as Content<'projects'> | Content<'people'>;
+    if (collection === 'projects' || collection === 'people' || collection === 'pages') {
+      const { image } = check.data as Content<'projects'> | Content<'people'> | Content<'pages'>;
       if (image) {
         const message = await validateImage(root, filePath, image);
         if (message) report(['image', 'src'], message);

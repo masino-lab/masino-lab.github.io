@@ -51,8 +51,8 @@ export function localLoader(collection: CollectionName): Loader {
         const relative = path.relative(root, path.resolve(root, file)).split(path.sep).join('/');
         const matches = sourceFile ? relative === source : relative.startsWith(`${source}/`) && relative.endsWith('.md');
         // Image additions and removals can also change whether a staged collection is valid.
-        const affectsImages = (collection === 'projects' || collection === 'people' || collection === 'news') &&
-          relative.startsWith('src/assets/');
+        const affectsImages = relative.startsWith('src/assets/') &&
+          (collection === 'projects' || collection === 'people' || collection === 'news' || collection === 'pages');
         if (matches || affectsImages) {
           pending = pending.then(sync).catch((error: Error) => logger.error(error.message));
         }

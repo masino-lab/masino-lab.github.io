@@ -1,4 +1,6 @@
 ---
+import lightLogo from '../assets/brand/logo-compact-light.svg?url';
+import darkLogo from '../assets/brand/logo-compact-dark.svg?url';
 import type { Content } from '../lib/schemas.ts';
 import '../styles/site.css';
 
@@ -8,12 +10,15 @@ interface Props {
   description: string;
   section?: 'research' | 'people' | 'gallery' | 'news';
   noindex?: boolean;
+  socialImage?: { src: string; alt: string; width: number; height: number };
 }
 
-const { site, title, description, section, noindex = false } = Astro.props;
+const { site, title, description, section, noindex = false, socialImage } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 const pageTitle = isHome ? site.name : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, site.siteUrl);
+const previewImage = socialImage && new URL(socialImage.src, site.siteUrl);
+const useBrandLogo = site.name === 'Masino Lab'; // The outlined wordmark has a fixed name.
 const navigation = [
   { id: 'research', label: 'Research' },
   { id: 'people', label: 'People' },
@@ -34,7 +39,19 @@ const navigation = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta name="twitter:card" content="summary" />
+    {previewImage && socialImage && (
+      <>
+        <meta property="og:image" content={previewImage} />
+        <meta property="og:image:alt" content={socialImage.alt} />
+        <meta property="og:image:width" content={String(socialImage.width)} />
+        <meta property="og:image:height" content={String(socialImage.height)} />
+        <meta name="twitter:image" content={previewImage} />
+        <meta name="twitter:image:alt" content={socialImage.alt} />
+      </>
+    )}
+    <meta name="twitter:card" content={previewImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{pageTitle}</title>
   </head>
@@ -42,7 +59,9 @@ const navigation = [
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}>{site.name}</a>
+        <a class="wordmark" href="/" aria-label={`${site.name} home`} aria-current={isHome ? 'page' : undefined}>
+          {useBrandLogo ? <img src={lightLogo} alt="" width="365" height="94" /> : site.name}
+        </a>
         <nav aria-label="Main">
           <ul class="site-nav">
             {navigation.map(({ id, label }) => (
@@ -56,7 +75,9 @@ const navigation = [
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div>
-          <a class="wordmark" href="/">{site.name}</a>
+          <a class="wordmark" href="/" aria-label={`${site.name} home`}>
+            {useBrandLogo ? <img src={darkLogo} alt="" width="365" height="94" /> : site.name}
+          </a>
           <p>{site.affiliation}</p>
         </div>
         <nav aria-label="Lab resources">

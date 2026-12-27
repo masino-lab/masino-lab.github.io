@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "id": "knowledge-informed-ai",
+    "title": "Knowledge-informed representation learning",
+    "description": "We investigate how structured scientific knowledge, including ontologies, biological networks, and known relationships, can inform computational representations, model architectures, and learning objectives. Our objective is to develop scientifically meaningful representations that enable effective learning when observational data alone are insufficient.",
+    "published": true,
+    "showOnHome": true,
+    "order": 10,
+    "icon": "network"
+  },
+  {
+    "id": "inference-under-incomplete-information",
+    "title": "Inference under incomplete information",
+    "description": "We develop computational approaches for integrating heterogeneous evidence, identifying latent relationships, and drawing meaningful conclusions when available information is incomplete or uncertain. We are particularly interested in how scientific knowledge can complement observational evidence to improve the reliability and usefulness of AI systems.",
+    "published": true,
+    "showOnHome": true,
+    "order": 20,
+    "icon": "scan-search"
+  },
+  {
+    "id": "sequential-decision-making",
+    "title": "Sequential decision-making and scientific discovery",
+    "description": "An emerging direction of our research investigates how AI can support the iterative processes underlying scientific inquiry and decision-making. We seek to develop computational methods that help determine which observations, questions, experiments, or actions are most informative given existing knowledge, available evidence, and scientific objectives.",
+    "published": true,
+    "showOnHome": true,
+    "order": 30,
+    "icon": "workflow"
+  }
+]

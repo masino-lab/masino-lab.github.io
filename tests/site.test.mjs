@@ -103,6 +103,8 @@ test('strict build rejects a dangling project before rendering, then emits only 
   assert.match(gallery, /A synthetic workshop display used to test gallery captions/);
   assert.doesNotMatch(news, /id="news-fixture-seminar"|id="news-fixture-gallery-only"/);
   assert.match(home, /Seminar on reproducible experiments/);
+  assert.match(home, /href="mailto:lab@example.org">Contact us/);
+  assert.doesNotMatch(home, /AI in biomedical science|masino-lab-hero/);
   assert.doesNotMatch(home, /href="\/news\/#news-fixture-seminar"/);
   assert.equal((home.match(/class="card home-news-card"/g) ?? []).length, 6);
   assert.match(home, /<img[^>]*srcset=/);
@@ -123,7 +125,7 @@ test('strict build rejects a dangling project before rendering, then emits only 
   assert.doesNotMatch(sitemap, /404|#|sentinel/i);
 });
 
-test('fixture-free build shows five useful empty routes and contains no fixture or editorial source files', { timeout: 55_000 }, async (t) => {
+test('fixture-free build shows the approved homepage, empty records and only intended public assets', { timeout: 55_000 }, async (t) => {
   const { directory, dispose } = await fixtureWorkspace({ populated: false });
   t.after(dispose);
   const built = await npm(directory, 'run', 'build');
@@ -145,11 +147,25 @@ test('fixture-free build shows five useful empty routes and contains no fixture 
   assert.ok(files.includes('404.html'));
   assert.ok(files.includes('robots.txt'));
   assert.ok(files.includes('sitemap-index.xml'));
+  const home = await htmlAt(directory);
+  const headings = [...home.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
+  assert.deepEqual(headings, ['Our mission', 'Research directions', 'AI in biomedical science', 'Latest news', 'Collaborate with us']);
+  assert.equal((home.match(/class="card theme-card"/g) ?? []).length, 3);
+  assert.doesNotMatch(home, /mailto:|class="card home-news-card"/);
+  assert.match(home, /loading="eager"[^>]*fetchpriority="high"|fetchpriority="high"[^>]*loading="eager"/);
+  const fullImage = home.match(/href="\/([^"]+\.webp)">View full-size research illustration/)?.[1];
+  assert.ok(fullImage && files.includes(fullImage));
+  assert.ok(home.includes(`content="https://masinolab.com/${fullImage}"`));
+  for (const name of ['network', 'scan-search', 'workflow']) {
+    const icon = files.find((file) => file.includes(`${name}.`) && file.endsWith('.svg'));
+    assert.ok(icon && home.includes(`src="/${icon}"`));
+    assert.match(await readFile(path.join(dist, icon), 'utf8'), /Permission to use, copy, modify/);
+  }
   const texts = await Promise.all(files.filter((file) => /\.(html|xml|json|txt|js|css)$/.test(file)).map((file) =>
     readFile(path.join(dist, file), 'utf8'),
   ));
   assert.doesNotMatch(texts.join('\n'), /lab\.example\.org|fictional principal investigator|sentinel|fixture-workshop/i);
-  assert.ok(files.every((file) => !/README|SITE_PLAN|CONTENT_MODEL|AGENTS|node_modules|templates|fixtures|CNAME/i.test(file)));
+  assert.ok(files.every((file) => !/README|SITE_PLAN|CONTENT_MODEL|AGENTS|node_modules|templates|fixtures|CNAME|approved-(hero|logo)|brand-preview|logo-full/i.test(file)));
 });
 
 test('one running Astro dev server removes, restores and updates records after ordinary file edits', { timeout: 85_000 }, async (t) => {

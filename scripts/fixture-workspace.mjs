@@ -10,7 +10,11 @@ export async function fixtureWorkspace({ populated = true } = {}) {
   const directory = await mkdtemp(path.join(tmpdir(), 'masino-fixtures-'));
   const dispose = () => rm(directory, { recursive: true, force: true });
   try {
-    await Promise.all(projectFiles.map((file) => cp(path.join(root, file), path.join(directory, file), { recursive: true })));
+    const content = path.join(root, 'src/content');
+    await Promise.all(projectFiles.map((file) => cp(path.join(root, file), path.join(directory, file), {
+      recursive: true,
+      filter: (source) => !populated || source !== content,
+    })));
     await symlink(path.join(root, 'node_modules'), path.join(directory, 'node_modules'), 'dir');
     if (populated) {
       await cp(path.join(root, 'tests/fixtures/src'), path.join(directory, 'src'), { recursive: true });
