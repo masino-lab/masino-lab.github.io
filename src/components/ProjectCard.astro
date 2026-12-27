@@ -1,0 +1,47 @@
+---
+import Figure from './Figure.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import PublicationList from './PublicationList.astro';
+import { newsHref, personHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  project: LabContent['projects'][number];
+}
+
+const { project } = Astro.props;
+const { data, id, filePath, themes, people, outputs, news } = project;
+---
+
+<article class="card project-card" id={`project-${id}`}>
+  <div class:list={['project-intro', { 'with-figure': data.image }]}>
+    <div>
+      <h3>{data.title}</h3>
+      {themes.length > 0 && (
+        <ul class="theme-labels" aria-label="Project themes">
+          {themes.map((theme) => <li>{theme.data.title}</li>)}
+        </ul>
+      )}
+      <Markdown collection="projects" {id} />
+      {data.funding && <p class="project-funding"><strong>Funding</strong> {data.funding}</p>}
+      <Links links={data.links} />
+    </div>
+    {data.image && <Figure image={data.image} {filePath} />}
+  </div>
+  {people.length > 0 && (
+    <section class="project-related">
+      <h4>Project team</h4>
+      <Links links={people.map((person) => ({
+        label: person.data.status === 'alumni' ? `${person.data.name} (alumni)` : person.data.name,
+        url: personHref(person.id),
+      }))} />
+    </section>
+  )}
+  <PublicationList {outputs} />
+  {news.length > 0 && (
+    <section class="project-related">
+      <h4>Related news</h4>
+      <Links links={news.map((event) => ({ label: event.data.title, url: newsHref(event.id) }))} />
+    </section>
+  )}
+</article>

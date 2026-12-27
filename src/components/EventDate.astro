@@ -1,0 +1,10 @@
+---
+import { displayDate } from '../lib/site.ts';
+
+interface Props {
+  date: string;
+}
+const { date } = Astro.props;
+---
+
+<time datetime={date}>{displayDate(date)}</time>

@@ -1,0 +1,37 @@
+---
+import Figure from './Figure.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import { projectHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  person: LabContent['current'][number];
+  mode?: 'pi' | 'current' | 'alumni';
+}
+
+const { person, mode = 'current' } = Astro.props;
+const { id, data, filePath, body, projects } = person;
+const employment = [data.currentPosition, data.currentInstitution].filter(Boolean).join(', ');
+const years = data.joined && data.departed ? `${data.joined}–${data.departed}` : data.departed ? `Departed ${data.departed}` : undefined;
+---
+
+<article class:list={['card person-card', `person-${mode}`]} id={`person-${id}`}>
+  {data.image ? (
+    <Figure image={data.image} {filePath} kind="portrait" />
+  ) : mode !== 'alumni' && (
+    <div class="portrait-fallback" aria-hidden="true"><span></span></div>
+  )}
+  <div class="card-copy">
+    <h3>{data.name}</h3>
+    <p class="person-role">{data.role}{years && ` · ${years}`}</p>
+    {mode === 'alumni' && employment && <p class="muted">{employment}</p>}
+    {body?.trim() && <Markdown collection="people" {id} />}
+    {projects.length > 0 && (
+      <div class="person-projects">
+        <h4>Research projects</h4>
+        <Links links={projects.map((project) => ({ label: project.data.title, url: projectHref(project.id) }))} />
+      </div>
+    )}
+    <Links links={data.links} />
+  </div>
+</article>

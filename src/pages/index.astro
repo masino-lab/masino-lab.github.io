@@ -1,0 +1,68 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import Hero from '../components/Hero.astro';
+import HomeNewsCard from '../components/HomeNewsCard.astro';
+import Markdown from '../components/Markdown.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getLabContent } from '../lib/site.ts';
+
+const { site, home, collaboration, homeThemes, homeNews } = await getLabContent();
+---
+
+<SiteLayout {site} title={site.name} description={home?.data.description ?? `${site.name} at ${site.affiliation}. ${site.tagline}.`}>
+  <Hero title={site.tagline} intro={home?.data.intro ?? site.affiliation} home>
+    <div class="hero-actions">
+      <a class="button button-primary" href="/research/">Explore research</a>
+      <a class="button button-secondary" href="/people/">Meet the team</a>
+    </div>
+  </Hero>
+
+  {home && (
+    <section class="wrap section intro-section" aria-labelledby="mission">
+      <h2 id="mission">{home.data.title}</h2>
+      <Markdown collection="pages" id={home.id} />
+    </section>
+  )}
+
+  {homeThemes.length > 0 && (
+    <section class="theme-section">
+      <div class="wrap section">
+        <h2>Research themes</h2>
+        <div class="card-grid grid-three">
+          {homeThemes.map(({ data }) => (
+            <article class="card theme-card">
+              {data.icon && <span class:list={['theme-icon', `icon-${data.icon}`]} aria-hidden="true"></span>}
+              <h3>{data.title}</h3>
+              <p>{data.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.homeNewsLimit > 0 && (
+    <section class="wrap section">
+      <div class="section-heading">
+        <h2>Latest news</h2>
+        <a href="/news/">View news archive</a>
+      </div>
+      {homeNews.length ? (
+        <div class="card-grid grid-three">
+          {homeNews.map((event) => <HomeNewsCard {event} />)}
+        </div>
+      ) : (
+        <EmptyState message="No announcements have been posted." />
+      )}
+    </section>
+  )}
+
+  {collaboration && (
+    <section class="collaboration-section">
+      <div class="wrap section intro-section">
+        <h2>{collaboration.data.title}</h2>
+        <Markdown collection="pages" id={collaboration.id} />
+      </div>
+    </section>
+  )}
+</SiteLayout>

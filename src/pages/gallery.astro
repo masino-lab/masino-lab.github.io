@@ -1,0 +1,26 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import EventDate from '../components/EventDate.astro';
+import Figure from '../components/Figure.astro';
+import Hero from '../components/Hero.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getLabContent } from '../lib/site.ts';
+
+const { site, gallery } = await getLabContent();
+---
+
+<SiteLayout {site} title="Gallery" description={`Photos from conferences, research events, and lab milestones at ${site.name}.`} section="gallery">
+  <Hero title="Gallery" intro="Lab events and milestones in photos" />
+  <div class="wrap section page-sections">
+    {gallery.length === 0 && <EmptyState message="No gallery events have been posted." />}
+    {gallery.map(({ id, data, filePath }) => (
+      <section class="gallery-event" id={`event-${id}`}>
+        <p class="record-meta"><EventDate date={data.date} /></p>
+        <h2>{data.title}</h2>
+        <div class="card-grid grid-gallery">
+          {data.photos.map((image) => <Figure {image} {filePath} kind="gallery" />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</SiteLayout>

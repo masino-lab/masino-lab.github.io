@@ -1,0 +1,29 @@
+---
+import EventDate from './EventDate.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import { categoryLabels, galleryHref, personHref, projectHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  event: LabContent['news'][number];
+}
+
+const { event } = Astro.props;
+const { id, body, data, projects, people, outputs } = event;
+const links = [
+  ...projects.map((project) => ({ label: project.data.title, url: projectHref(project.id) })),
+  ...people.map((person) => ({ label: person.data.name, url: personHref(person.id) })),
+  ...outputs.map((output) => ({ label: output.data.title, url: output.href })),
+  ...data.links,
+  ...(data.showInGallery ? [{ label: 'View event photos', url: galleryHref(id) }] : []),
+];
+---
+
+<article class="news-item" id={`news-${id}`}>
+  <p class="record-meta"><EventDate date={data.date} /><span>{categoryLabels[data.category]}</span></p>
+  <div>
+    <h2>{data.title}</h2>
+    {body?.trim() ? <Markdown collection="news" {id} /> : <p>{data.summary}</p>}
+    <Links {links} />
+  </div>
+</article>

@@ -1,0 +1,74 @@
+---
+import type { Content } from '../lib/schemas.ts';
+import '../styles/site.css';
+
+interface Props {
+  site: Content<'site'>;
+  title: string;
+  description: string;
+  section?: 'research' | 'people' | 'gallery' | 'news';
+  noindex?: boolean;
+}
+
+const { site, title, description, section, noindex = false } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const pageTitle = isHome ? site.name : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.siteUrl);
+const navigation = [
+  { id: 'research', label: 'Research' },
+  { id: 'people', label: 'People' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'news', label: 'News' },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}>{site.name}</a>
+        <nav aria-label="Main">
+          <ul class="site-nav">
+            {navigation.map(({ id, label }) => (
+              <li><a href={`/${id}/`} aria-current={section === id ? 'page' : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          <a class="wordmark" href="/">{site.name}</a>
+          <p>{site.affiliation}</p>
+        </div>
+        <nav aria-label="Lab resources">
+          <ul class="footer-links">
+            {site.contactEmail && <li><a href={`mailto:${site.contactEmail}`}>Contact the lab</a></li>}
+            <li><a href={site.personalSiteUrl}>Principal investigator’s website</a></li>
+            {site.links.filter((link) => link.url !== site.personalSiteUrl).map((link) => (
+              <li><a href={link.url}>{link.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

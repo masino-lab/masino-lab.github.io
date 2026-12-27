@@ -1,0 +1,40 @@
+---
+import Links from './Links.astro';
+import { citationUrl, outputLabels, type LabContent } from '../lib/resolve.ts';
+
+type Output = LabContent['projects'][number]['outputs'][number];
+
+interface Props {
+  outputs: Output[];
+}
+
+const { outputs } = Astro.props;
+const groups = [
+  { title: 'Publications', types: ['journal-article', 'conference-proceeding', 'preprint'] },
+  { title: 'Conference outputs', types: ['conference-abstract', 'poster', 'presentation'] },
+  { title: 'Other outputs', types: ['software-release', 'other'] },
+].map(({ title, types }) => ({ title, entries: outputs.filter(({ data }) => types.includes(data.type)) }));
+---
+
+{groups.filter((group) => group.entries.length > 0).map(({ title, entries }) => (
+  <section class="project-related">
+    <h4>{title}</h4>
+    <ul class="citation-list">
+      {entries.map(({ anchor, data, related }) => {
+        const url = citationUrl(data);
+        const details = [data.year, data.venue, data.citationDetails].filter(Boolean).join(' · ');
+        return (
+          <li id={anchor}>
+            <span class="record-label">{outputLabels[data.type]}</span>
+            <p class="citation-title">{url ? <a href={url}>{data.title}</a> : data.title}</p>
+            <p>{data.authors.join(', ')}. {details}.</p>
+            <Links links={[
+              ...data.links.filter((link) => link.url !== url),
+              ...related.map((output) => ({ label: output.data.title, url: output.href })),
+            ]} />
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+))}

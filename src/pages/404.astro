@@ -1,0 +1,13 @@
+---
+import Hero from '../components/Hero.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getLabContent } from '../lib/site.ts';
+
+const { site } = await getLabContent();
+---
+
+<SiteLayout {site} title="Page unavailable" description={`This page is unavailable at ${site.name}.`} noindex>
+  <Hero title="Page unavailable" intro="Try the navigation or return to the homepage.">
+    <div class="hero-actions"><a class="button button-primary" href="/">Go to homepage</a></div>
+  </Hero>
+</SiteLayout>

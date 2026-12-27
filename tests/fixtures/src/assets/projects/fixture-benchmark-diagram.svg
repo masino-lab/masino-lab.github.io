@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+  <rect width="720" height="320" fill="#eeeaf6"/>
+  <rect x="48" y="78" width="270" height="164" rx="14" fill="#fff"/>
+  <rect x="402" y="78" width="270" height="164" rx="14" fill="#fff"/>
+  <path d="M320 160h79m-27-20 23 20-23 20" fill="none" stroke="#65518f" stroke-width="6"/>
+  <g fill="#202638" font-family="sans-serif" font-size="28" text-anchor="middle">
+    <text x="183" y="166">Synthetic input</text>
+    <text x="537" y="166">Example checks</text>
+  </g>
+</svg>

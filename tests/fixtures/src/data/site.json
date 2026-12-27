@@ -1,0 +1,9 @@
+{
+  "name": "Example Research Lab",
+  "tagline": "Artificial intelligence for scientific discovery",
+  "affiliation": "Example University",
+  "siteUrl": "https://lab.example.org/",
+  "personalSiteUrl": "https://example.org/pi",
+  "contactEmail": "lab@example.org",
+  "piId": "fixture-elena"
+}

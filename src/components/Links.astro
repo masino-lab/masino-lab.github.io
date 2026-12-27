@@ -1,0 +1,16 @@
+---
+interface Props {
+  links: { label: string; url: string }[];
+}
+
+const unique = new Map<string, string>();
+for (const link of Astro.props.links) {
+  if (!unique.has(link.url)) unique.set(link.url, link.label);
+}
+---
+
+{unique.size > 0 && (
+  <ul class="link-list">
+    {[...unique].map(([url, label]) => <li><a href={url}>{label}</a></li>)}
+  </ul>
+)}

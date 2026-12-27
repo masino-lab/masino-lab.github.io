@@ -1,0 +1,38 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import Hero from '../components/Hero.astro';
+import PersonCard from '../components/PersonCard.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getLabContent } from '../lib/site.ts';
+
+const { site, pi, current, alumni } = await getLabContent();
+---
+
+<SiteLayout {site} title="People" description={`Current members and alumni of ${site.name}.`} section="people">
+  <Hero title="People" intro="Lab members and alumni" />
+  <div class="wrap section page-sections">
+    {!pi && current.length === 0 && alumni.length === 0 && <EmptyState message="No member profiles have been posted." />}
+    {pi && (
+      <section>
+        <h2>Principal investigator</h2>
+        <PersonCard person={pi} mode="pi" />
+      </section>
+    )}
+    {current.length > 0 && (
+      <section>
+        <h2>Current members</h2>
+        <div class="card-grid grid-three">
+          {current.map((person) => <PersonCard {person} />)}
+        </div>
+      </section>
+    )}
+    {alumni.length > 0 && (
+      <section>
+        <h2>Alumni</h2>
+        <div class="card-grid grid-two">
+          {alumni.map((person) => <PersonCard {person} mode="alumni" />)}
+        </div>
+      </section>
+    )}
+  </div>
+</SiteLayout>

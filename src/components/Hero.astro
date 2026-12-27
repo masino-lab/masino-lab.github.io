@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+  home?: boolean;
+}
+
+const { title, intro, home = false } = Astro.props;
+---
+
+<section class:list={['hero', { 'hero-home': home }]}>
+  <div class="wrap hero-inner">
+    <h1>{title}</h1>
+    {intro && <p>{intro}</p>}
+    <slot />
+  </div>
+</section>

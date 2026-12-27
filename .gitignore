@@ -1,0 +1,23 @@
+
+# Dependencies
+node_modules/
+
+# Astro generated files
+.astro/
+dist/
+
+# Project-local development tools
+.tooling/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and test artifacts
+npm-debug.log*
+coverage/
+
+# macOS
+.DS_Store
+

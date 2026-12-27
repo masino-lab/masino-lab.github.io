@@ -1,0 +1,30 @@
+name: Validate Astro site
+
+on:
+  push:
+    branches: [astro-redesign]
+  pull_request:
+    branches: [astro-redesign, main]
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run check
+      - run: npm run test
+      - run: npm run build

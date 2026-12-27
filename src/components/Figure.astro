@@ -1,0 +1,40 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { assetPath } from '../lib/source.ts';
+import type { ContentImage } from '../lib/schemas.ts';
+
+interface Props {
+  image: ContentImage;
+  filePath?: string;
+  kind?: 'figure' | 'portrait' | 'thumbnail' | 'gallery';
+}
+
+const { image, filePath, kind = 'figure' } = Astro.props;
+const assets = import.meta.glob<ImageMetadata>('/src/assets/**/*.*', { import: 'default' });
+const importImage = filePath && assets[`/${assetPath(filePath, image.src)}`];
+if (!importImage) throw new Error(`Could not import image "${image.src}" from "${filePath}".`);
+const src = await importImage();
+const width = Math.min(src.width, kind === 'portrait' ? 420 : kind === 'thumbnail' ? 600 : 960);
+const height = Math.round(src.height * width / src.width);
+const large = kind === 'gallery' && (src.format === 'svg' ? src.src : (await getImage({
+  src, width: Math.min(src.width, 1600), format: 'webp',
+})).src);
+const caption = kind === 'thumbnail' ? undefined : image.caption;
+---
+
+<figure class:list={['figure', `figure-${kind}`]}>
+  {large ? (
+    <a class="figure-link" href={large} aria-label={`View larger image: ${image.alt}`}>
+      <Image {src} {width} {height} alt={image.alt} layout={src.format === 'svg' ? undefined : 'constrained'} />
+    </a>
+  ) : (
+    <Image {src} {width} {height} alt={image.alt} layout={src.format === 'svg' ? undefined : 'constrained'} />
+  )}
+  {(caption || image.credit) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {image.credit && <small>{image.credit}</small>}
+    </figcaption>
+  )}
+</figure>

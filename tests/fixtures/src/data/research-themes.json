@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fixture-evidence",
+    "title": "Knowledge and evidence",
+    "description": "Combine structured scientific knowledge with heterogeneous observations.",
+    "published": true,
+    "order": 10,
+    "icon": "network"
+  },
+  {
+    "id": "fixture-decisions",
+    "title": "Inference and decisions",
+    "description": "Evaluate how models reason and act when information is incomplete.",
+    "published": true,
+    "order": 20,
+    "icon": "layers"
+  },
+  {
+    "id": "fixture-applications",
+    "title": "Discovery and evaluation",
+    "description": "Design reproducible benchmarks for scientific applications.",
+    "published": true,
+    "order": 30,
+    "icon": "spark"
+  },
+  {
+    "id": "sentinel-hidden-theme",
+    "title": "SENTINEL hidden theme",
+    "description": "Hidden theme text.",
+    "published": false
+  }
+]
