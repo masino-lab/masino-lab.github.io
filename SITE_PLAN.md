@@ -1,6 +1,6 @@
 # Masino Lab website — Site plan
 
-**Status:** Owner-approved architecture, homepage narrative, and Phase 3 and 4 visual direction
+**Status:** Owner-approved architecture, visual direction, and content for the five primary pages. Phase 7A prepares the local release candidate.
 
 **Target domain:** https://masinolab.com/  
 **Companion website:** https://aaronmasino.com/  
@@ -154,7 +154,8 @@ Develop exclusively on `astro-redesign` in the existing `masino-lab/masino-lab.g
 | 4 — Research and projects | Inventory confirmed projects, descriptions, scholarly outputs, figures, cross-links | Approve public project records and attribution |
 | 5 — People | Populate current members, PI and alumni; permissions, headshots and associations | Approve personnel content and photos |
 | 6 — News and gallery | Populate approved event records, archive and gallery; verify visibility controls and image optimization | Approve event copy and photos |
-| 7 — Pre-launch and deployment | Full local audit, review public repository exposure, switch the Pages publishing source in place, review and manually release, public smoke test | Explicit approval before repository, hosting, or deployment changes |
+| 7A — Pre-launch audit and release preparation | Local and read-only validation, review public repository exposure, verify legacy recovery, prepare hosted CI and launch procedures | Owner reviews audit, disclosures, and launch procedure |
+| 7B — Hosted validation and production release | Approved public branch push and CI, release PR, controlled Pages source switch, approved merge and manual deployment, live smoke test | Explicit permission for public and production actions |
 
 Phase 2 must test relationships and lifecycle behavior with clearly marked synthetic fixtures outside the production collections before real content is introduced. Use a local-only preview mechanism or temporary fixture dataset; never include fixture records in production. Later phases populate data and refine presentation, not redesign the contract without approval.
 
@@ -182,4 +183,4 @@ Routine content changes should require only Markdown, JSON and image edits. The 
 - Personal site: https://aaronmasino.com/ (related identity, not a source for unverified lab claims).
 - Official Astro documentation: https://docs.astro.build/en/guides/content-collections/ ; https://docs.astro.build/en/guides/images/ ; https://docs.astro.build/en/guides/deploy/github/ .
 
-Open for later phases: real project and personnel inventory, photo permissions, confirmation of authenticated Pages settings, and the choice of a post-launch publication trigger.
+Open for release review: photo permissions, authenticated Pages settings, and the choice of a post-launch publication trigger. The repository-specific cutover and rollback procedure is in [README.md](README.md).

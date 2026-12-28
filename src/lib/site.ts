@@ -19,9 +19,3 @@ export async function getLabContent() {
 
   return resolveContent({ site, pages, projects, people, news, publications, themes });
 }
-
-const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
-
-export function displayDate(date: string) {
-  return dateFormat.format(new Date(`${date}T00:00:00Z`));
-}

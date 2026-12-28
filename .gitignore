@@ -8,6 +8,7 @@ dist/
 
 # Project-local development tools
 .tooling/
+/masino-lab-phase*/
 
 # Environment variables
 .env

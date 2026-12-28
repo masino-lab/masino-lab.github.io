@@ -3,24 +3,55 @@ import EmptyState from '../components/EmptyState.astro';
 import EventDate from '../components/EventDate.astro';
 import Figure from '../components/Figure.astro';
 import Hero from '../components/Hero.astro';
+import Links from '../components/Links.astro';
+import Markdown from '../components/Markdown.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { categoryLabels, newsHref } from '../lib/resolve.ts';
 import { getLabContent } from '../lib/site.ts';
 
-const { site, gallery } = await getLabContent();
+const { site, gallery, galleryPage } = await getLabContent();
+const title = galleryPage?.data.title ?? 'Gallery';
+const photoSizes = '(min-width: 82rem) 580px, (min-width: 36.01rem) 44vw, calc(100vw - 32px)';
 ---
 
-<SiteLayout {site} title="Gallery" description={`Photos from conferences, research events, and lab milestones at ${site.name}.`} section="gallery">
-  <Hero title="Gallery" intro="Lab events and milestones in photos" />
+<SiteLayout {site} {title} description={galleryPage?.data.description ?? `Photos from conferences, research events, and lab milestones at ${site.name}.`} section="gallery">
+  <Hero {title} intro={galleryPage?.data.intro ?? 'Lab events and milestones in photos'} />
   <div class="wrap section page-sections">
+    {galleryPage && <Markdown collection="pages" id={galleryPage.id} />}
     {gallery.length === 0 && <EmptyState message="No gallery events have been posted." />}
-    {gallery.map(({ id, data, filePath }) => (
-      <section class="gallery-event" id={`event-${id}`}>
-        <p class="record-meta"><EventDate date={data.date} /></p>
-        <h2>{data.title}</h2>
-        <div class="card-grid grid-gallery">
-          {data.photos.map((image) => <Figure {image} {filePath} kind="gallery" />)}
-        </div>
-      </section>
-    ))}
+    {gallery.length > 0 && (
+      <div class="gallery-events">
+        {gallery.map(({ id, data, filePath, body }) => {
+          const multiple = data.photos.length > 1;
+          const links = [...data.links];
+          if (data.showInNews) links.push({ label: `Read the ${data.title} announcement`, url: newsHref(id) });
+          return (
+            <section class:list={['gallery-event', { 'gallery-event-wide': multiple }]} id={`event-${id}`}>
+              <header>
+                <p class="record-meta"><EventDate date={data.date} /><span>{categoryLabels[data.category]}</span></p>
+                <h2>{data.title}</h2>
+                {body?.trim() ? <Markdown collection="news" {id} /> : data.summary && <p>{data.summary}</p>}
+              </header>
+              <div class:list={['card-grid', { 'grid-two': multiple }]}>
+                {data.photos.map((image) => <Figure {image} {filePath} kind="gallery" sizes={photoSizes} />)}
+              </div>
+              <Links {links} />
+            </section>
+          );
+        })}
+      </div>
+    )}
   </div>
 </SiteLayout>
+
+<style>
+  .gallery-events { display: grid; gap: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2rem); }
+  .gallery-event { min-width: 0; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+  .gallery-event h2 { margin: 0.25rem 0 0.75rem; }
+  .gallery-event .card-grid { margin: 1.2rem 0; }
+
+  @media (width > 36rem) {
+    .gallery-events { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gallery-event-wide { grid-column: 1 / -1; }
+  }
+</style>

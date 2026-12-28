@@ -32,7 +32,7 @@ Map explicit IDs to the Astro content layer consistently, for example with the s
 - `published`: required explicit Boolean for projects, people, news, themes and outputs. `false` suppresses public rendering everywhere; it does not imply secrecy. Require the field rather than accidentally publishing a record when an editor forgets it.
 - Required text: nonempty trimmed string. Optional text may be omitted; avoid meaningless placeholder values. Optional lists default to empty arrays. Lists of reference IDs must not contain duplicates.
 - `order`: optional nonnegative integer; lower values sort first, omitted values sort after specified values. Use stable ID as final tie-breaker.
-- `date`: quoted ISO `YYYY-MM-DD` calendar date. Validate actual calendar validity (not just regex); sort/display without local-time day shifts. Dates are editorial dates, not a scheduled publishing mechanism. A future news date is a warning for owner review, not a timed release.
+- `date`: quoted ISO `YYYY-MM-DD` calendar date. News and gallery records also accept `YYYY-MM` when only the month is known. Validate actual calendar validity and sort/display without local-time shifts. Dates describe editorial chronology.
 - `year`: integer four-digit calendar year; use for joined/departed/year fields where appropriate. Do not invent missing dates. Departure year cannot precede joining year if both provided.
 - `links`: optional list of objects `{label, url}`. Label is required descriptive text; URLs are absolute HTTPS or HTTP; do not use unsafe schemes. Contact email is a separate site field. Prefer HTTPS. Multiple sources of identical links may be deduplicated in display.
 - `image` object: `{src, alt, caption?, credit?}`. `src` is a local path relative to the source Markdown record, typically `../../assets/...`; `alt` is meaningful text required for these content images. `caption` and `credit` are optional except gallery captions (required). For gallery photos also support an optional `credit`. Resolve only within the approved source asset directory; reject missing assets and paths escaping the permitted root. No remote image fetch in production. Use Astro asset processing for local raster images; preserve scientific SVGs appropriately. Source paths are not public URLs.
@@ -194,7 +194,7 @@ Reject duplicate IDs; report duplicate normalized DOI/PMID in distinct records a
 | `id` | ID, required | Stable event key |
 | `title` | text, required | Announcement/event title |
 | `published` | boolean, required | Global public visibility |
-| `date` | calendar date, required | Editorial chronology date |
+| `date` | quoted `YYYY-MM-DD` or `YYYY-MM`, required | Exact date or year-month at the precision known |
 | `category` | enum, required | `publication`, `conference`, `award`, `funding`, `personnel`, `graduation`, `software`, `lab-event`, `other` |
 | `summary` | optional text | Short homepage/archive teaser; use Markdown body when absent |
 | `showOnHome` | boolean, default `true` | Homepage eligibility |
@@ -208,6 +208,8 @@ Reject duplicate IDs; report duplicate normalized DOI/PMID in distinct records a
 | Markdown body | optional | Full announcement or description |
 
 For a published item shown in Home or News, provide `summary` or nonempty body. A gallery-only event may have just title/date/photos and captions. No separate gallery collection is required. A record with `showInGallery: true` must have at least one valid photo (even if currently unpublished; flip the flag off until photos are ready). A news item without photos is valid. Use image array order for event photo order.
+
+Month-only dates display as “November 2026”. Sort events by year and month descending. Within a month, sort exact dates by day descending, followed by month-only dates. Use stable ID ascending for ties. Future-date warnings compare exact dates by day and month-only dates by year and month.
 
 Example:
 
@@ -249,7 +251,7 @@ All public views first require `published: true`. The three view flags are indep
 | false | any | any | any | No public event view |
 
 - Homepage: select published records with `showOnHome: true`, sort `date` descending then ID ascending, and take up to `site.homeNewsLimit` (default six). Older records rotate off automatically. When a visible Home item is also eligible for Gallery, its first approved photo may be used as a thumbnail. Other Home entries are text-only. Manually set `showOnHome: false` to delist without deleting the archive entry. Set both `showOnHome: false` and `showInNews: false` to remove from both news surfaces. A record with `showInNews: false` may still appear on Home if independently enabled.
-- News: published records with `showInNews: true`, date descending then ID ascending, no homepage limit. Stable archive anchor `/news/#news-<id>`.
+- News: published records with `showInNews: true`, date descending then ID ascending, no homepage limit. When a visible News item is also eligible for Gallery, its first approved photo may be used as a thumbnail. Stable archive anchor `/news/#news-<id>`.
 - Gallery: published records with `showInGallery: true`, date descending then ID ascending, event-grouped photos in supplied order. Stable event anchor `/gallery/#event-<id>`.
 - Project news: optional related announcements on Research use the News eligibility rule (`published && showInNews`) so a gallery-only/home-only/hidden event is not inadvertently exposed via a project. No independent project-news flag in v1. Show only existing published project associations. Use archive anchors for eligible items.
 - A Home item that is not in News must not link to a missing News anchor; it can use an eligible Gallery anchor, approved external link, or display as unlinked text. Render only links to targets that will actually be present.
@@ -291,12 +293,12 @@ Example provisional record:
 
 ### Site configuration
 
-`src/data/site.json` single object; no duplication of canonical data in multiple files. Proposed fields:
+`src/data/site.json` single object; no duplication of canonical data in multiple files. Fields:
 
 | Field | Type / requirement |
 | --- | --- |
 | `name` | text, required |
-| `tagline` | text, required (final wording approved later) |
+| `tagline` | text, required |
 | `affiliation` | text, required |
 | `siteUrl` | canonical HTTPS URL, required; `https://masinolab.com/` in production |
 | `personalSiteUrl` | HTTP(S) URL, required |
@@ -322,11 +324,13 @@ Share the canonical URL with Astro configuration or assert consistency at valida
 
 ### Static narrative
 
-Use `src/content/pages/home.md` for the homepage mission and optional `src/content/pages/collaboration.md` for collaboration and recruitment. Each uses its matching `id`, a `title`, a `description`, an optional `intro`, and a Markdown body. Home uses the description for metadata and the intro in the hero when supplied. Source the site name and tagline from `site.json`. The Phase 2 tagline is “Artificial intelligence research.” These are route narratives and have no `published` flag. Add only owner-approved copy to production collections.
+Use `src/content/pages/home.md` for the homepage mission, `src/content/pages/biomedical-science.md` for the application narrative, and `src/content/pages/collaboration.md` for optional collaboration and recruitment text. Each uses its matching `id`, a `title`, a `description`, an optional `intro`, and a Markdown body. Home uses the description for metadata and the intro in the hero when supplied. Source the site name and tagline from `site.json`. These are route narratives and have no `published` flag. Add only owner-approved copy to production collections.
 
 Research uses the same fields in `src/content/pages/research.md` for its title, subtitle, page description and introductory text. `src/content/pages/research-collaboration.md` supplies the collaboration heading and body. Contact links use `site.contactEmail`.
 
 `src/content/pages/people.md` supplies the People page title, subtitle, description and introductory text.
+
+`src/content/pages/news.md` and `src/content/pages/gallery.md` supply the News and Gallery titles, subtitles and descriptions. The Gallery record also supplies its introductory text.
 
 ## 8. Relationship model and resolution
 

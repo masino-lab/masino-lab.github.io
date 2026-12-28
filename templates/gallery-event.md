@@ -4,7 +4,8 @@
 id: template-gallery-event-replace-me
 title: "Replace with the approved event title"
 published: false
-date: "2025-01-01"
+# Use a quoted YYYY-MM, or YYYY-MM-DD when the day is known.
+date: "2025-01"
 category: lab-event
 showOnHome: false
 showInNews: false

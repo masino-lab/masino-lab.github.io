@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fixtureWorkspace } from '../scripts/fixture-workspace.mjs';
+import { displayEventDate } from '../src/lib/dates.ts';
 import { checkReferences, resolveContent } from '../src/lib/resolve.ts';
+import { schemas } from '../src/lib/schemas.ts';
 import { readCollection, readSource } from '../src/lib/source.ts';
 import { validateSource } from '../src/lib/validate.ts';
 
@@ -66,6 +68,69 @@ test('independent event flags, homepage ordering, chronological fallback and a z
   assert.ok(resolveContent(records).homeNews.some((event) => event.id === 'fixture-fall'));
   records.site[0].data.homeNewsLimit = 0;
   assert.deepEqual(resolveContent(records).homeNews, []);
+});
+
+test('event dates retain month or day precision and sort consistently across views', async (t) => {
+  const { directory, dispose } = await fixtureWorkspace();
+  t.after(dispose);
+  const { records } = await readSource(directory);
+  const workshop = records.news.find(({ id }) => id === 'fixture-workshop')!;
+  const chronology = [
+    ['month-z', '2025-11'],
+    ['earlier-month', '2025-10-31'],
+    ['day-z', '2025-11-19'],
+    ['month-a', '2025-11'],
+    ['day-a', '2025-11-19'],
+    ['first-day', '2025-11-01'],
+    ['later-month', '2025-12'],
+  ];
+  for (const [id, date] of chronology) {
+    records.news.push({ ...workshop, id, data: { ...workshop.data, id, date } });
+  }
+  const model = resolveContent(records);
+  const sampleIds = new Set(chronology.map(([id]) => id));
+  const expected = ['later-month', 'day-a', 'day-z', 'first-day', 'month-a', 'month-z', 'earlier-month'];
+  for (const view of [model.news, model.gallery, model.projects[0].news]) {
+    assert.deepEqual(view.map(({ id }) => id).filter((id) => sampleIds.has(id)), expected);
+  }
+  assert.deepEqual(model.homeNews.map(({ id }) => id), [
+    'later-month', 'day-a', 'day-z', 'fixture-workshop', 'fixture-release', 'fixture-seminar',
+  ]);
+  assert.equal(displayEventDate('2025-11'), 'November 2025');
+  assert.equal(displayEventDate('2025-11-01'), 'November 1, 2025');
+  assert.equal(schemas.publications.safeParse({ ...records.publications[0].data, date: '2025-11' }).success, false);
+});
+
+test('strict event date validation and future warnings respect the supplied precision', async (t) => {
+  const { directory, dispose } = await fixtureWorkspace();
+  t.after(dispose);
+  const eventPath = 'src/content/news/fixture-workshop.md';
+  const eventFile = path.join(directory, eventPath);
+  const original = await readFile(eventFile, 'utf8');
+
+  for (const [value, severity] of [
+    ['"2026-02"', undefined],
+    ['"2026-02-15"', undefined],
+    ['"2024-02-29"', undefined],
+    ['"2026-02-16"', 'warning'],
+    ['"2026-03"', 'warning'],
+    ['"2026-00"', 'error'],
+    ['"2026-13"', 'error'],
+    ['"2026-02-29"', 'error'],
+    ['"2026-02-30"', 'error'],
+    ['"2026-02-00"', 'error'],
+    ['"2026-2"', 'error'],
+    ['"2026-02-1"', 'error'],
+    ['"02/15/2026"', 'error'],
+    ['"2026"', 'error'],
+    ['2026-02', 'error'],
+    ['2026-02-15', 'error'],
+  ] as const) {
+    await writeFile(eventFile, original.replace('"2025-11-18"', value));
+    const issues = await validateSource(directory, '2026-02-15');
+    assert.deepEqual(issues.map(({ field, id, path, severity }) => ({ field, id, path, severity })),
+      severity ? [{ field: 'date', id: 'fixture-workshop', path: eventPath, severity }] : [], value);
+  }
 });
 
 test('renaming source and changing titles preserve IDs, while duplicates fail before loading', async (t) => {
@@ -218,9 +283,13 @@ test('homepage illustration references follow the shared image rules', async (t)
   const file = 'src/content/pages/home.md';
   const home = path.join(directory, file);
   const markdown = await readFile(home, 'utf8');
+  const outside = path.join(directory, 'outside-hero.webp');
+  await copyFile(path.join(directory, 'src/assets/hero/masino-lab-hero.webp'), outside);
+  await symlink(outside, path.join(directory, 'src/assets/hero/escaped.webp'));
   for (const { src, diagnostic } of [
     { src: '../../assets/hero/missing.webp', diagnostic: /does not exist/ },
     { src: '../../../masino-lab-phase3/reference/approved-hero.png', diagnostic: /inside src\/assets/ },
+    { src: '../../assets/hero/escaped.webp', diagnostic: /outside the permitted asset directory/ },
   ]) {
     await writeFile(home, markdown.replace('../../assets/hero/masino-lab-hero.webp', src));
     const [issue] = await validateSource(directory, liveDay);

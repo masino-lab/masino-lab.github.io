@@ -13,10 +13,10 @@ const { data, thumbnail, href, filePath, id } = event;
 ---
 
 <article class="card home-news-card">
-  {thumbnail && <Figure image={thumbnail} {filePath} kind="thumbnail" />}
   <div class="card-copy">
     <p class="record-meta"><EventDate date={data.date} /><span>{categoryLabels[data.category]}</span></p>
     <h3>{href ? <a href={href}>{data.title}</a> : data.title}</h3>
     {data.summary ? <p>{data.summary}</p> : <Markdown collection="news" {id} />}
   </div>
+  {thumbnail && <Figure image={thumbnail} {filePath} kind="thumbnail" sizes="(min-width: 82rem) 380px, (min-width: 58rem) 30vw, (min-width: 36.01rem) 44vw, calc(100vw - 32px)" />}
 </article>

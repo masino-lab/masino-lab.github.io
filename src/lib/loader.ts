@@ -23,7 +23,7 @@ export function localLoader(collection: CollectionName): Loader {
           const data = await parseData({ id, data: record.data, filePath: path.join(root, filePath) });
           const fields = record.data;
           const visible = !('published' in fields) || (fields.published &&
-            (!('showInNews' in fields) || fields.showInNews || fields.showOnHome));
+            (!('showInNews' in fields) || fields.showInNews || fields.showOnHome || fields.showInGallery));
           const rendered = visible && body?.trim()
             ? await renderMarkdown(body, { fileURL: pathToFileURL(path.join(root, filePath)) })
             : undefined;

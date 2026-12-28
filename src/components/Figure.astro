@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { loadContentImage } from '../lib/images.ts';
 import type { ContentImage } from '../lib/schemas.ts';
 
@@ -14,28 +14,26 @@ const { image, filePath, kind = 'figure', sizes } = Astro.props;
 const src = await loadContentImage(filePath, image.src);
 const width = Math.min(src.width, kind === 'portrait' ? 800 : kind === 'thumbnail' ? 600 : 960);
 const height = Math.round(src.height * width / src.width);
-const large = kind === 'gallery' && (src.format === 'svg' ? src.src : (await getImage({
-  src, width: Math.min(src.width, 1600), format: 'webp',
-})).src);
+const gallery = kind === 'gallery';
 const caption = kind === 'thumbnail' ? undefined : image.caption;
 const fullFigure = kind === 'figure' ? src.src : undefined;
 const portrait = kind === 'portrait';
-const responsiveFigure = (fullFigure || portrait) && src.format !== 'svg';
+const responsive = src.format !== 'svg';
 const candidates = portrait ? [240, 320, 420, 640] : [320, 480, 640];
-const widths = responsiveFigure ? [...candidates.filter((size) => size < width), width] : undefined;
+const widths = responsive ? [...candidates.filter((size) => size < width), width] : undefined;
 ---
 
 <figure class:list={['figure', `figure-${kind}`]}>
-  {large ? (
-    <a class="figure-link" href={large} aria-label={`View larger image: ${image.alt}`}>
-      <Image {src} {width} {height} alt={image.alt} layout={src.format === 'svg' ? undefined : 'constrained'} />
+  {gallery ? (
+    <a class="figure-link" href={src.src} aria-label={`View larger image: ${image.alt}`}>
+      <Image {src} {width} {height} {widths} {sizes} alt={image.alt} layout={responsive ? 'constrained' : undefined} format={responsive ? 'webp' : undefined} />
     </a>
   ) : (
     <Image
       {src} {width} {height} {widths} {sizes} alt={image.alt}
-      layout={src.format === 'svg' ? undefined : 'constrained'}
-      format={responsiveFigure ? 'webp' : undefined}
-      quality={responsiveFigure ? (portrait ? 88 : 92) : undefined}
+      layout={responsive ? 'constrained' : undefined}
+      format={responsive ? 'webp' : undefined}
+      quality={responsive ? (fullFigure ? 92 : portrait ? 88 : undefined) : undefined}
       fit={fullFigure || portrait ? 'contain' : undefined}
     />
   )}

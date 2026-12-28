@@ -114,7 +114,7 @@ export const outputLabels: Record<Content<'publications'>['type'], string> = {
 
 export const categoryLabels: Record<Content<'news'>['category'], string> = {
   publication: 'Publication', conference: 'Conference', award: 'Award', funding: 'Funding',
-  personnel: 'Personnel', graduation: 'Graduation', software: 'Software', 'lab-event': 'Lab event', other: 'News',
+  personnel: 'Personnel', graduation: 'Graduation', software: 'Software', 'lab-event': 'Lab event', other: 'Other',
 };
 
 export const doiUrl = (doi: string) => `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}`;
@@ -154,6 +154,7 @@ export function resolveContent(records: ContentData) {
   });
   const outputIndex = index(outputViews);
 
+  // Descending ISO strings put month-only dates after exact dates in the same month.
   const events = publicRecords(records.news).sort((a, b) => compare(b.data.date, a.data.date) || compare(a.id, b.id));
   const news = events.filter((event) => event.data.showInNews);
   const gallery = events.filter((event) => event.data.showInGallery);
@@ -162,8 +163,10 @@ export function resolveContent(records: ContentData) {
   const newsByProject = groupByProject(news);
 
   const personView = (record: RecordView<'people'>) => ({ ...record, projects: linked(record.data.projects, projectIndex) });
+  const newsThumbnail = ({ data }: RecordView<'news'>) => data.showInGallery ? data.photos[0] : undefined;
   const newsView = (event: RecordView<'news'>) => ({
     ...event,
+    thumbnail: newsThumbnail(event),
     projects: linked(event.data.projects, projectIndex),
     people: linked(event.data.people, peopleIndex),
     outputs: linked(event.data.outputs, outputIndex),
@@ -177,6 +180,8 @@ export function resolveContent(records: ContentData) {
     research: pages.get('research'),
     researchCollaboration: pages.get('research-collaboration'),
     peoplePage: pages.get('people'),
+    newsPage: pages.get('news'),
+    galleryPage: pages.get('gallery'),
     homeThemes: themes.filter((theme) => theme.data.showOnHome),
     pi: pi && personView(pi),
     current: people.filter((person) => person.data.status === 'current' && person.id !== pi?.id).map(personView),
@@ -198,7 +203,7 @@ export function resolveContent(records: ContentData) {
       ...event,
       href: event.data.showInNews ? newsHref(event.id)
         : event.data.showInGallery ? galleryHref(event.id) : event.data.links[0]?.url,
-      thumbnail: event.data.showInGallery ? event.data.photos[0] : undefined,
+      thumbnail: newsThumbnail(event),
     })),
     news: news.map(newsView),
     gallery,

@@ -35,7 +35,7 @@ export async function validateSource(root: string, today = new Date().toISOStrin
   }
 
   for (const event of records.news) {
-    if (event.data.date > today) {
+    if (event.data.date > today.slice(0, event.data.date.length)) {
       issues.push(recordIssue('news', event, ['date'], 'Date is in the future. Review editorial chronology.', 'warning'));
     }
   }

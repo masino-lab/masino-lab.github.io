@@ -3,6 +3,7 @@
 id: template-news-replace-me
 title: "Replace with the approved announcement title"
 published: false
+# Use a quoted YYYY-MM-DD, or YYYY-MM when only the month is known.
 date: "2025-01-01"
 category: other
 summary: "Replace with the approved short summary or provide a Markdown body."

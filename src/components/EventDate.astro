@@ -1,5 +1,5 @@
 ---
-import { displayDate } from '../lib/site.ts';
+import { displayEventDate } from '../lib/dates.ts';
 
 interface Props {
   date: string;
@@ -7,4 +7,4 @@ interface Props {
 const { date } = Astro.props;
 ---
 
-<time datetime={date}>{displayDate(date)}</time>
+<time datetime={date}>{displayEventDate(date)}</time>

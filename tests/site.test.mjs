@@ -91,6 +91,15 @@ test('strict build rejects a dangling project before rendering, then emits only 
   await assert.rejects(readdir(path.join(directory, 'dist')), { code: 'ENOENT' });
   await writeFile(file, content);
 
+  const photo = path.join(directory, 'src/assets/gallery/fixture-workshop-boards.png');
+  const photoCopy = photo + '.hold';
+  await rename(photo, photoCopy);
+  const missingPhoto = await npm(directory, 'run', 'build');
+  assert.notEqual(missingPhoto.status, 0, missingPhoto.output);
+  assert.match(missingPhoto.output, /fixture-workshop\.md .*photos\[0\]\.src: Image file does not exist/);
+  await assert.rejects(readdir(path.join(directory, 'dist')), { code: 'ENOENT' });
+  await rename(photoCopy, photo);
+
   const alumnus = path.join(directory, 'src/content/people/fixture-riley.md');
   const unusedPortrait = 'alumni-unused-portrait.png';
   await copyFile(path.join(directory, 'src/assets/projects/fixture-evidence-flow.png'), path.join(directory, 'src/assets/projects', unusedPortrait));
@@ -129,6 +138,9 @@ test('strict build rejects a dangling project before rendering, then emits only 
   assert.match(gallery, /id="event-fixture-gallery-only"/);
   assert.match(gallery, /alt="Illustrated display boards in a workshop room"/);
   assert.match(gallery, /A synthetic workshop display used to test gallery captions/);
+  assert.match(gallery, /The sample workshop brings a project figure/);
+  assert.match(news, /href="\/gallery\/#event-fixture-workshop"/);
+  assert.doesNotMatch(articleAt(news, 'news-fixture-release'), /<img/);
   assert.doesNotMatch(news, /id="news-fixture-seminar"|id="news-fixture-gallery-only"/);
   assert.match(home, /Seminar on reproducible experiments/);
   assert.match(home, /href="mailto:lab@example.org">Contact us/);
@@ -176,7 +188,15 @@ test('fixture-free build shows the approved homepage, empty records and only int
   assert.ok(files.includes('404.html'));
   assert.ok(files.includes('robots.txt'));
   assert.ok(files.includes('sitemap-index.xml'));
+  const missing = await readFile(path.join(dist, '404.html'), 'utf8');
+  assert.match(missing, /<meta name="robots" content="noindex"/);
+  assert.doesNotMatch(missing, /rel="canonical"|property="og:url"/);
+  const sitemap = await readFile(path.join(dist, 'sitemap-0.xml'), 'utf8');
+  const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(sitemapUrls.sort(), ['', 'gallery/', 'news/', 'people/', 'research/'].map((route) => `https://masinolab.com/${route}`));
+  assert.match(await readFile(path.join(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/masinolab\.com\/sitemap-index\.xml/);
   const home = await htmlAt(directory);
+  assert.match(home, /rel="canonical" href="https:\/\/masinolab\.com\/"/);
   const headings = [...home.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
   assert.deepEqual(headings, ['Our mission', 'Research directions', 'AI in biomedical science', 'Latest news', 'Collaborate with us']);
   assert.equal((home.match(/class="card theme-card"/g) ?? []).length, 3);
@@ -290,12 +310,29 @@ async function verifyLiveEdits(server, directory) {
   'Updated alumni associations did not refresh both project rosters');
 
   const newsFile = path.join(directory, 'src/content/news/fixture-workshop.md');
-  await writeFile(newsFile, (await readFile(newsFile, 'utf8')).replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false'));
+  const workshop = await readFile(newsFile, 'utf8');
+  const month = workshop.replace('"2025-11-18"', '"2025-12"');
+  await writeFile(newsFile, month);
+  for (const route of ['/', '/news/', '/gallery/']) {
+    await server.until(route, (html) => /<time[^>]*datetime="2025-12"[^>]*>December 2025<\/time>/.test(html),
+      `The month-only edit did not update ${route}`);
+  }
+  await writeFile(newsFile, month.replace('"2025-12"', '"2025-13"'));
+  await server.until('/news/', (html) => /fixture-workshop\.md .*date: Use a valid ISO/.test(server.log()) && html.includes('December 2025'),
+    'An invalid month did not report a diagnostic while preserving the last valid entry');
+  await writeFile(newsFile, workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false'));
   await server.until('/', (html) =>
     html.includes('Example fall research discussion') && !html.includes('Methods workshop and figure session'),
   'The homepage did not fill the newly opened news slot');
-  await server.until('/news/', (html) => html.includes('id="news-fixture-workshop"'), 'Delisting Home unexpectedly removed the news archive entry');
+  await server.until('/news/', (html) => html.includes('id="news-fixture-workshop"') &&
+    /<time[^>]*datetime="2025-11-18"[^>]*>November 18, 2025<\/time>/.test(html),
+  'The corrected exact date did not recover the existing archive entry');
   await server.until('/gallery/', (html) => html.includes('id="event-fixture-workshop"'), 'Delisting Home unexpectedly removed the gallery entry');
+  await writeFile(newsFile, workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false\nshowInNews: false'));
+  await server.until('/news/', (html) => !html.includes('id="news-fixture-workshop"'), 'Gallery-only event remained in News');
+  await server.until('/research/', (html) => !html.includes('href="/news/#news-fixture-workshop"'), 'Gallery-only event remained in project news');
+  await server.until('/gallery/', (html) => html.includes('id="event-fixture-workshop"') && html.includes('The sample workshop brings a project figure'),
+    'Gallery-only event or its description disappeared');
 }
 
 test('CI and the manually authorized release use identical gates before any Pages artifact', async () => {

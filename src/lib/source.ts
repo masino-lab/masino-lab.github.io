@@ -155,7 +155,7 @@ export async function readCollection<K extends CollectionName>(root: string, col
       return;
     }
 
-    if (plainDate && collection === 'news') report(['date'], 'Quote the calendar date in YAML.');
+    if (plainDate && collection === 'news') report(['date'], 'Quote the event date or month in YAML.');
     if (collection === 'projects' && !body?.trim()) report(['body'], 'Project description is required.');
     if (collection === 'news') {
       const event = check.data as Content<'news'>;

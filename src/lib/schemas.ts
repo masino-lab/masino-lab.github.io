@@ -5,6 +5,9 @@ const text = z.string().trim().min(1);
 const order = z.number().int().nonnegative().optional();
 const year = z.number().int().min(1000).max(9999);
 const date = z.iso.date();
+const eventDate = z.union([date, z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)], {
+  error: 'Use a valid ISO calendar date (YYYY-MM-DD) or month (YYYY-MM).',
+});
 const url = z.url({ protocol: /^https?$/i }).regex(/^https?:\/\//i);
 const links = z.array(z.strictObject({ label: text, url })).default([]);
 const ids = z.array(id).default([]).superRefine((values, context) => {
@@ -98,7 +101,7 @@ export const schemas = {
     id,
     title: text,
     published: z.boolean(),
-    date,
+    date: eventDate,
     category: z.enum(['publication', 'conference', 'award', 'funding', 'personnel', 'graduation', 'software', 'lab-event', 'other']),
     summary: text.optional(),
     showOnHome: z.boolean().default(true),
