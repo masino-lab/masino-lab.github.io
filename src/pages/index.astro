@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import network from '../assets/icons/network.svg?url&no-inline';
+import scanSearch from '../assets/icons/scan-search.svg?url&no-inline';
+import workflow from '../assets/icons/workflow.svg?url&no-inline';
+import EmptyState from '../components/EmptyState.astro';
+import Hero from '../components/Hero.astro';
+import HomeNewsCard from '../components/HomeNewsCard.astro';
+import Markdown from '../components/Markdown.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { loadContentImage } from '../lib/images.ts';
+import type { themeIcons } from '../lib/schemas.ts';
+import { getLabContent } from '../lib/site.ts';
+
+const { site, home, biomedical, collaboration, homeThemes, homeNews } = await getLabContent();
+const image = home?.data.image;
+const hero = home && image && await loadContentImage(home.filePath, image.src);
+const socialImage = hero && image && !import.meta.env.DEV
+  ? { src: hero.src, width: hero.width, height: hero.height, alt: image.alt }
+  : undefined;
+const icons: Record<typeof themeIcons[number], string | undefined> = {
+  network, 'scan-search': scanSearch, workflow, layers: undefined, spark: undefined,
+};
+---
+
+<SiteLayout {site} {socialImage} title={site.name} description={home?.data.description ?? `${site.name} at ${site.affiliation}. ${site.tagline}.`}>
+  <Hero title={site.tagline} intro={home?.data.intro} affiliation={site.affiliation} home>
+    <div class="hero-actions">
+      <a class="button button-primary" href="/research/">Explore our research</a>
+      <a class="button button-secondary" href="/people/">Meet our team</a>
+    </div>
+    {hero && image && (
+      <figure class="hero-figure">
+        <Image
+          src={hero}
+          alt={image.alt}
+          width={Math.min(1184, hero.width)}
+          widths={hero.format === 'svg' ? undefined : [320, 480, 720, 960, 1184]}
+          sizes="(min-width: 1302px) 1184px, (min-width: 356px) 91vw, calc(100vw - 32px)"
+          format={hero.format === 'svg' ? undefined : 'webp'}
+          quality={90}
+          priority
+        />
+        <figcaption>
+          {image.caption && <span>{image.caption}</span>}
+          {image.credit && <small>{image.credit}</small>}
+          <a href={hero.src}>View full-size research illustration</a>
+        </figcaption>
+      </figure>
+    )}
+  </Hero>
+
+  {home && (
+    <section class="wrap section intro-section" aria-labelledby="mission">
+      <h2 id="mission">{home.data.title}</h2>
+      <Markdown collection="pages" id={home.id} />
+    </section>
+  )}
+
+  {homeThemes.length > 0 && (
+    <section class="theme-section">
+      <div class="wrap section">
+        <h2>Research directions</h2>
+        <div class="card-grid grid-three">
+          {homeThemes.map(({ data }) => {
+            const icon = data.icon && icons[data.icon];
+            return (
+              <article class="card theme-card">
+                {icon ? <img class="theme-icon" src={icon} alt="" width="24" height="24" />
+                  : data.icon && <span class:list={['theme-icon', `icon-${data.icon}`]} aria-hidden="true"></span>}
+                <h3>{data.title}</h3>
+                <p>{data.description}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {biomedical && (
+    <section class="wrap section intro-section" aria-labelledby="biomedical-science">
+      <h2 id="biomedical-science">{biomedical.data.title}</h2>
+      <div>
+        <Markdown collection="pages" id={biomedical.id} />
+        <div class="section-links"><a href="/research/">Explore our research projects</a></div>
+      </div>
+    </section>
+  )}
+
+  {site.homeNewsLimit > 0 && (
+    <section class="home-news-section">
+      <div class="wrap section">
+        <div class="section-heading">
+          <h2>Latest news</h2>
+          <a href="/news/">View all news</a>
+        </div>
+        {homeNews.length ? (
+          <div class="card-grid grid-three">
+            {homeNews.map((event) => <HomeNewsCard {event} />)}
+          </div>
+        ) : (
+          <EmptyState message="No announcements have been posted." />
+        )}
+      </div>
+    </section>
+  )}
+
+  {collaboration && (
+    <section class="collaboration-section">
+      <div class="wrap section intro-section" aria-labelledby="collaborate">
+        <h2 id="collaborate">{collaboration.data.title}</h2>
+        <div>
+          <Markdown collection="pages" id={collaboration.id} />
+          <div class="section-links">
+            <a href="/people/">Meet our team</a>
+            {site.contactEmail && <a href={`mailto:${site.contactEmail}`}>Contact us</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+</SiteLayout>

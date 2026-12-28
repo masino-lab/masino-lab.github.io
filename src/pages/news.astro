@@ -1,0 +1,18 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import Hero from '../components/Hero.astro';
+import NewsItem from '../components/NewsItem.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getLabContent } from '../lib/site.ts';
+
+const { site, news, newsPage } = await getLabContent();
+const title = newsPage?.data.title ?? 'News';
+---
+
+<SiteLayout {site} {title} description={newsPage?.data.description ?? `Announcements and events from ${site.name}.`} section="news">
+  <Hero {title} intro={newsPage?.data.intro ?? 'Announcements and events'} />
+  <div class="wrap section news-archive">
+    {news.length === 0 && <EmptyState message="No announcements have been posted." />}
+    {news.map((event) => <NewsItem {event} />)}
+  </div>
+</SiteLayout>

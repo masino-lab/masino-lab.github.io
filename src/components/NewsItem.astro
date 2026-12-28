@@ -1,0 +1,45 @@
+---
+import EventDate from './EventDate.astro';
+import Figure from './Figure.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import { categoryLabels, doiUrl, galleryHref, personHref, projectHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  event: LabContent['news'][number];
+}
+
+const { event } = Astro.props;
+const { id, body, data, filePath, projects, people, outputs, thumbnail } = event;
+const outputLinks = outputs
+  .filter(({ data: { doi } }) => !doi || !data.links.some(({ url }) => url === doiUrl(doi)))
+  .map((output) => ({ label: output.data.title, url: output.href }));
+const links = [
+  ...projects.map((project) => ({ label: project.data.title, url: projectHref(project.id) })),
+  ...people.map((person) => ({ label: person.data.name, url: personHref(person.id) })),
+  ...data.links,
+  ...outputLinks,
+  ...(data.showInGallery ? [{ label: `View photos from ${data.title}`, url: galleryHref(id) }] : []),
+];
+---
+
+<article class="news-item" id={`news-${id}`}>
+  <p class="record-meta"><EventDate date={data.date} /><span>{categoryLabels[data.category]}</span></p>
+  <div>
+    <h2>{data.title}</h2>
+    <div class:list={{ 'news-with-photo': thumbnail }}>
+      {body?.trim() ? <Markdown collection="news" {id} /> : <p>{data.summary}</p>}
+      {thumbnail && <Figure image={thumbnail} {filePath} kind="thumbnail" sizes="(min-width: 58rem) 240px, min(100vw - 32px, 360px)" />}
+    </div>
+    <Links {links} />
+  </div>
+</article>
+
+<style>
+  .news-with-photo { display: grid; align-items: start; gap: 1rem 1.5rem; }
+  .news-with-photo > :global(.figure-thumbnail) { max-width: 360px; }
+
+  @media (min-width: 58rem) {
+    .news-with-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); }
+  }
+</style>

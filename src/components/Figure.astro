@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import { loadContentImage } from '../lib/images.ts';
+import type { ContentImage } from '../lib/schemas.ts';
+
+interface Props {
+  image: ContentImage;
+  filePath?: string;
+  kind?: 'figure' | 'portrait' | 'thumbnail' | 'gallery';
+  sizes?: string;
+}
+
+const { image, filePath, kind = 'figure', sizes } = Astro.props;
+const src = await loadContentImage(filePath, image.src);
+const width = Math.min(src.width, kind === 'portrait' ? 800 : kind === 'thumbnail' ? 600 : 960);
+const height = Math.round(src.height * width / src.width);
+const gallery = kind === 'gallery';
+const caption = kind === 'thumbnail' ? undefined : image.caption;
+const fullFigure = kind === 'figure' ? src.src : undefined;
+const portrait = kind === 'portrait';
+const responsive = src.format !== 'svg';
+const candidates = portrait ? [240, 320, 420, 640] : [320, 480, 640];
+const widths = responsive ? [...candidates.filter((size) => size < width), width] : undefined;
+---
+
+<figure class:list={['figure', `figure-${kind}`]}>
+  {gallery ? (
+    <a class="figure-link" href={src.src} aria-label={`View larger image: ${image.alt}`}>
+      <Image {src} {width} {height} {widths} {sizes} alt={image.alt} layout={responsive ? 'constrained' : undefined} format={responsive ? 'webp' : undefined} />
+    </a>
+  ) : (
+    <Image
+      {src} {width} {height} {widths} {sizes} alt={image.alt}
+      layout={responsive ? 'constrained' : undefined}
+      format={responsive ? 'webp' : undefined}
+      quality={responsive ? (fullFigure ? 92 : portrait ? 88 : undefined) : undefined}
+      fit={fullFigure || portrait ? 'contain' : undefined}
+    />
+  )}
+  {(caption || image.credit || fullFigure) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {image.credit && <small>{image.credit}</small>}
+      {fullFigure && (
+        <a class="figure-original" href={fullFigure} aria-label={`View full-size figure: ${image.alt}`}>View full-size figure</a>
+      )}
+    </figcaption>
+  )}
+</figure>

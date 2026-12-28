@@ -1,0 +1,64 @@
+[
+  {
+    "id": "fixture-evidence-output",
+    "type": "preprint",
+    "title": "A synthetic benchmark for integrating evidence",
+    "published": true,
+    "authors": [
+      "Elena Reed",
+      "Maya Patel"
+    ],
+    "year": 2025,
+    "date": "2025-10-08",
+    "venue": "Example Preprint Archive",
+    "projects": [
+      "fixture-structured",
+      "fixture-decisions"
+    ],
+    "relatedOutputs": [
+      "fixture-workshop-output",
+      "sentinel-hidden-output"
+    ]
+  },
+  {
+    "id": "fixture-workshop-output",
+    "type": "poster",
+    "title": "An example protocol for stress-testing models",
+    "published": true,
+    "authors": [
+      "Noah Lin"
+    ],
+    "year": 2025,
+    "venue": "Example Methods Workshop",
+    "projects": [
+      "fixture-structured"
+    ]
+  },
+  {
+    "id": "sentinel-hidden-output",
+    "type": "journal-article",
+    "title": "SENTINEL hidden scholarly output",
+    "published": false,
+    "authors": [
+      "Hidden Author"
+    ],
+    "year": 2025,
+    "projects": [
+      "fixture-structured"
+    ]
+  },
+  {
+    "id": "sentinel-hidden-project-output",
+    "type": "preprint",
+    "title": "SENTINEL output on a hidden project",
+    "published": true,
+    "authors": [
+      "Hidden Author"
+    ],
+    "year": 2025,
+    "url": "https://example.org/sentinel-hidden-output-url",
+    "projects": [
+      "sentinel-hidden-project"
+    ]
+  }
+]

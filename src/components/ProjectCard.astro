@@ -1,0 +1,57 @@
+---
+import Figure from './Figure.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import PublicationList from './PublicationList.astro';
+import { newsHref, personHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  project: LabContent['projects'][number];
+  featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+const { data, id, filePath, themes, people, outputs, news } = project;
+const statusLabels = { active: 'Active', completed: 'Completed', archived: 'Archived' };
+const desktopFigureSize = featured ? '550px' : '350px';
+const figureSizes = `(min-width: 75rem) ${desktopFigureSize}, (min-width: 44rem) calc(45.5vw - 52px), calc(91vw - 34px)`;
+---
+
+<article class:list={['card', 'project-card', { 'featured-project': featured }]} id={`project-${id}`}>
+  <header class="project-header">
+    <h3>{data.title}</h3>
+    <span class:list={['project-status', { 'project-status-active': data.status === 'active' }]}>{statusLabels[data.status]}</span>
+  </header>
+  <div class="project-copy">
+    {data.image && <Figure image={data.image} {filePath} sizes={figureSizes} />}
+    {themes.length > 0 && (
+      <ul class="theme-labels" aria-label="Project themes">
+        {themes.map((theme) => <li>{theme.data.title}</li>)}
+      </ul>
+    )}
+    <Markdown collection="projects" {id} />
+    <PublicationList {outputs} />
+    {data.links.length > 0 && (
+      <section class="project-related">
+        <h4>Research resources</h4>
+        <Links links={data.links} />
+      </section>
+    )}
+    {data.funding && <p class="project-funding"><strong>Funding</strong> {data.funding}</p>}
+    {people.length > 0 && (
+      <section class="project-related">
+        <h4>Project team</h4>
+        <Links links={people.map((person) => ({
+          label: person.data.status === 'alumni' ? `${person.data.name} (alumni)` : person.data.name,
+          url: personHref(person.id),
+        }))} />
+      </section>
+    )}
+    {news.length > 0 && (
+      <section class="project-related">
+        <h4>Related news</h4>
+        <Links links={news.map((event) => ({ label: event.data.title, url: newsHref(event.id) }))} />
+      </section>
+    )}
+  </div>
+</article>

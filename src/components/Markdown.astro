@@ -1,0 +1,15 @@
+---
+import { getEntry, render } from 'astro:content';
+
+interface Props {
+  collection: 'pages' | 'projects' | 'people' | 'news';
+  id: string;
+}
+
+const { collection, id } = Astro.props;
+const entry = await getEntry(collection, id);
+const markdown = entry?.body ? await render(entry) : undefined;
+const Content = markdown?.Content;
+---
+
+{Content && <div class="prose"><Content /></div>}

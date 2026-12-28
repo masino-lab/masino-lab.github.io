@@ -1,0 +1,67 @@
+---
+import Figure from './Figure.astro';
+import Links from './Links.astro';
+import Markdown from './Markdown.astro';
+import { projectHref, type LabContent } from '../lib/resolve.ts';
+
+interface Props {
+  person: LabContent['current'][number];
+  mode?: 'pi' | 'current' | 'alumni';
+}
+
+const { person, mode = 'current' } = Astro.props;
+const { id, data, filePath, body, projects } = person;
+const alumni = mode === 'alumni';
+const employment = [data.currentPosition, data.currentInstitution].filter(Boolean).join(', ');
+const graduation = data.graduationYear && (data.degree ? data.graduationYear : `Graduated ${data.graduationYear}`);
+const education = [data.degree, graduation].filter(Boolean).join(' · ');
+const tenure = data.joined && data.departed ? `Lab member ${data.joined}–${data.departed}`
+  : data.departed ? `Departed ${data.departed}` : undefined;
+const portraitSizes = mode === 'pi'
+  ? '212px'
+  : '(min-width: 82rem) 380px, (min-width: 929px) 29vw, (min-width: 577px) 44vw, calc(100vw - max(2rem, 9vw))';
+---
+
+<article class:list={['person-card', `person-${mode}`, { card: !alumni }]} id={`person-${id}`}>
+  {!alumni && (data.image ? (
+    <Figure image={data.image} {filePath} kind="portrait" sizes={portraitSizes} />
+  ) : (
+    <div class="portrait-fallback" aria-hidden="true"><span></span></div>
+  ))}
+  <div class:list={[{ 'card-copy': !alumni }, 'person-copy']}>
+    <div class="person-name">
+      <h3>{data.name}</h3>
+      {alumni && data.links.map(({ label, url }) => {
+        const linkedIn = label.toLowerCase() === 'linkedin';
+        const name = linkedIn ? `${data.name} on LinkedIn` : `${data.name} · ${label}`;
+        return (
+          <a class="person-profile-link" href={url} aria-label={name} title={label}>
+            {linkedIn ? <span class="linkedin-icon" aria-hidden="true">in</span> : (
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="9" />
+                <ellipse cx="12" cy="12" rx="4" ry="9" />
+                <path d="M3 12h18" />
+              </svg>
+            )}
+          </a>
+        );
+      })}
+    </div>
+    {alumni && education && <p class="person-degree">{education}</p>}
+    <p class="person-role">{data.role}</p>
+    {alumni ? (
+      <>
+        {tenure && <p class="person-meta">{tenure}</p>}
+        {employment && <p class="person-employment">{employment}</p>}
+      </>
+    ) : data.joined && <p class="person-meta">Lab member since {data.joined}</p>}
+    {body?.trim() && <Markdown collection="people" {id} />}
+    {projects.length > 0 && (
+      <div class="person-projects">
+        <h4>Research projects</h4>
+        <Links links={projects.map((project) => ({ label: project.data.title, url: projectHref(project.id) }))} />
+      </div>
+    )}
+    {!alumni && <Links links={data.links} />}
+  </div>
+</article>
