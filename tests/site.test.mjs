@@ -311,16 +311,21 @@ async function verifyLiveEdits(server, directory) {
 
   const newsFile = path.join(directory, 'src/content/news/fixture-workshop.md');
   const workshop = await readFile(newsFile, 'utf8');
+  const saveNews = async (source) => {
+    // Chokidar throttles changes to the same path for 50 ms. Model separate editor saves.
+    await delay(100);
+    await writeFile(newsFile, source);
+  };
   const month = workshop.replace('"2025-11-18"', '"2025-12"');
-  await writeFile(newsFile, month);
+  await saveNews(month);
   for (const route of ['/', '/news/', '/gallery/']) {
     await server.until(route, (html) => /<time[^>]*datetime="2025-12"[^>]*>December 2025<\/time>/.test(html),
       `The month-only edit did not update ${route}`);
   }
-  await writeFile(newsFile, month.replace('"2025-12"', '"2025-13"'));
+  await saveNews(month.replace('"2025-12"', '"2025-13"'));
   await server.until('/news/', (html) => /fixture-workshop\.md .*date: Use a valid ISO/.test(server.log()) && html.includes('December 2025'),
     'An invalid month did not report a diagnostic while preserving the last valid entry');
-  await writeFile(newsFile, workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false'));
+  await saveNews(workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false'));
   await server.until('/', (html) =>
     html.includes('Example fall research discussion') && !html.includes('Methods workshop and figure session'),
   'The homepage did not fill the newly opened news slot');
@@ -328,7 +333,7 @@ async function verifyLiveEdits(server, directory) {
     /<time[^>]*datetime="2025-11-18"[^>]*>November 18, 2025<\/time>/.test(html),
   'The corrected exact date did not recover the existing archive entry');
   await server.until('/gallery/', (html) => html.includes('id="event-fixture-workshop"'), 'Delisting Home unexpectedly removed the gallery entry');
-  await writeFile(newsFile, workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false\nshowInNews: false'));
+  await saveNews(workshop.replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false\nshowInNews: false'));
   await server.until('/news/', (html) => !html.includes('id="news-fixture-workshop"'), 'Gallery-only event remained in News');
   await server.until('/research/', (html) => !html.includes('href="/news/#news-fixture-workshop"'), 'Gallery-only event remained in project news');
   await server.until('/gallery/', (html) => html.includes('id="event-fixture-workshop"') && html.includes('The sample workshop brings a project figure'),
