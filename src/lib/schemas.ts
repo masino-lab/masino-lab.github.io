@@ -46,6 +46,8 @@ export const schemas = {
     status: z.enum(['current', 'alumni']),
     joined: year.optional(),
     departed: year.optional(),
+    degree: text.optional(),
+    graduationYear: year.optional(),
     currentPosition: text.optional(),
     currentInstitution: text.optional(),
     image: image.optional(),

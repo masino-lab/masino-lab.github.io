@@ -1,29 +1,78 @@
 ---
 import EmptyState from '../components/EmptyState.astro';
 import Hero from '../components/Hero.astro';
+import Markdown from '../components/Markdown.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { compareProjectOrder } from '../lib/resolve.ts';
 import { getLabContent } from '../lib/site.ts';
 
-const { site, projects } = await getLabContent();
-const groups = [
-  { status: 'active', title: 'Active research' },
-  { status: 'completed', title: 'Completed research' },
-  { status: 'archived', title: 'Research archive' },
-].map(({ status, title }) => ({ title, projects: projects.filter((project) => project.data.status === status) }));
+const { site, projects, research, researchCollaboration } = await getLabContent();
+const portfolio = projects.filter(({ data }) => data.status !== 'archived').sort(compareProjectOrder);
+const archive = projects.filter(({ data }) => data.status === 'archived');
+const title = research?.data.title ?? 'Research';
 ---
 
-<SiteLayout {site} title="Research" description={`Research projects and scholarly outputs from ${site.name}.`} section="research">
-  <Hero title="Research" intro="Projects and scholarly outputs" />
+<SiteLayout {site} {title} description={research?.data.description ?? `Research projects and scholarly outputs from ${site.name}.`} section="research">
+  <Hero {title} intro={research?.data.intro} />
   <div class="wrap section page-sections">
-    {projects.length === 0 && <EmptyState message="No research projects have been posted." />}
-    {groups.filter((group) => group.projects.length > 0).map(({ title, projects }) => (
-      <section>
-        <h2>{title}</h2>
-        <div class="stack">
-          {projects.map((project) => <ProjectCard {project} />)}
+    {research && <Markdown collection="pages" id={research.id} />}
+    {(portfolio.length > 0 || projects.length === 0) && (
+      <section aria-labelledby="research-projects">
+        <h2 id="research-projects">Research projects</h2>
+        {portfolio.length > 0 ? (
+          <div class="project-grid">
+            {portfolio.map((project, index) => <ProjectCard {project} featured={index < 2} />)}
+          </div>
+        ) : <EmptyState message="No research projects have been posted." />}
+      </section>
+    )}
+    {archive.length > 0 && (
+      <section aria-labelledby="research-archive">
+        <h2 id="research-archive">Research archive</h2>
+        <div class="project-grid">
+          {archive.map((project) => <ProjectCard {project} />)}
         </div>
       </section>
-    ))}
+    )}
   </div>
+  {researchCollaboration && (
+    <section class="collaboration-section" aria-labelledby="research-collaborations">
+      <div class="wrap section intro-section">
+        <h2 id="research-collaborations">{researchCollaboration.data.title}</h2>
+        <div>
+          <Markdown collection="pages" id={researchCollaboration.id} />
+          {site.contactEmail && (
+            <div class="section-links"><a href={`mailto:${site.contactEmail}`}>Contact us</a></div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
 </SiteLayout>
+
+<style>
+  .project-grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.35rem);
+  }
+
+  @media (min-width: 44rem) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @supports (grid-template-rows: subgrid) {
+      .project-grid > :global(.project-card) {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .project-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .project-grid > :global(.project-card) { grid-column: span 2; }
+    .project-grid > :global(.featured-project) { grid-column: span 3; }
+  }
+</style>

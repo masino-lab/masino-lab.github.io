@@ -51,7 +51,7 @@ Use schemas that catch unknown/misspelled metadata keys, incorrect types, missin
 | `published` | boolean, required | Public visibility |
 | `status` | enum, required | `active`, `completed`, `archived` |
 | `themes` | theme ID array, default `[]` | Methodological and/or application themes |
-| `order` | optional integer | Manual order within status group |
+| `order` | optional integer | Manual order within the displayed portfolio or archive |
 | `image` | optional image object | Scientific figure or approved illustration |
 | `links` | optional link array | Code, datasets, project resources, etc. |
 | `funding` | optional text | Verified public acknowledgment |
@@ -83,11 +83,11 @@ Do not store `people`, `publications`, or `news` lists in project records; deriv
 
 ### Lifecycle and ordering
 
-- `active`: current project section.
-- `completed`: completed research section.
+- `active`: shown in the research portfolio with an Active label.
+- `completed`: shown in the same portfolio with a Completed label.
 - `archived`: historical research section; still public when `published: true`, with stable accessible anchor. Keep historical descriptions and outputs as appropriate.
 - `published: false`: no public entry, anchor, label, backlink or metadata exposure regardless of status. Preserve the underlying references if desired.
-- Within each status group: explicit order ascending, then title case-insensitive, then ID. Omit empty groups.
+- Order the combined active/completed portfolio and the archive separately by explicit order ascending, then title case-insensitive, then ID. The first two portfolio entries form the featured row on wide screens. Omit the archive when empty.
 
 A project with zero people, outputs, themes, or images is valid. Retire or archive projects rather than deleting when their historical value warrants preservation.
 
@@ -104,12 +104,14 @@ A project with zero people, outputs, themes, or images is valid. Retire or archi
 | `status` | `current` or `alumni`, required | Membership lifecycle |
 | `joined` | optional year | Start year |
 | `departed` | optional year | Departure year (only for alumni) |
+| `degree` | optional text | Approved degree, program and institution |
+| `graduationYear` | optional year | Degree completion year, independent of lab departure |
 | `currentPosition` | optional text | Known current position, generally alumni |
 | `currentInstitution` | optional text | Known current institution, generally alumni |
 | `image` | optional image object | Approved headshot |
 | `projects` | project ID array, default `[]` | Canonical person-to-project associations |
 | `links` | optional link array | Personal site, ORCID, GitHub, etc. |
-| `order` | optional integer | Owner-selected ordering |
+| `order` | optional integer | Owner-selected current member order or alumni year tie-breaker |
 | Markdown body | optional | Brief research biography |
 
 Example:
@@ -136,7 +138,9 @@ A PI is designated by `site.json`'s optional `piId`, rather than a duplicate per
 
 ### Membership changes
 
-Change the existing record to `status: alumni` on departure; optionally add `departed`, `currentPosition`, and `currentInstitution`. Retain historical project associations unless correction is needed. Person-to-project links and reverse project membership update automatically. Label alumni as such in project views. No duplicate alumni file. Missing headshot uses a neutral fallback; missing employment information, biography, or links is simply omitted. Order current members and alumni by explicit order then display name then ID; PI first in its separate block. Stable anchor: `/people/#person-<id>`.
+Change the existing record to `status: alumni` on departure. Add approved degree, graduation year, departure year, position and institution when known. Retain historical project associations unless correction is needed. Person-to-project links and reverse project membership update automatically. Label alumni as such in project views. Alumni entries are text-only even if a record retains an approved portrait. The PI and current members use a neutral fallback for missing portraits. Omit missing optional fields.
+
+Show the PI in a separate first block. Order current members by explicit order, then case-insensitive display name and ID. Order alumni by graduation year descending with unknown years last. Use explicit order, then case-insensitive display name and ID for ties. Departure year does not affect alumni ordering. Stable anchor: `/people/#person-<id>`.
 
 ## 5. Scholarly outputs
 
@@ -320,6 +324,10 @@ Share the canonical URL with Astro configuration or assert consistency at valida
 
 Use `src/content/pages/home.md` for the homepage mission and optional `src/content/pages/collaboration.md` for collaboration and recruitment. Each uses its matching `id`, a `title`, a `description`, an optional `intro`, and a Markdown body. Home uses the description for metadata and the intro in the hero when supplied. Source the site name and tagline from `site.json`. The Phase 2 tagline is “Artificial intelligence research.” These are route narratives and have no `published` flag. Add only owner-approved copy to production collections.
 
+Research uses the same fields in `src/content/pages/research.md` for its title, subtitle, page description and introductory text. `src/content/pages/research-collaboration.md` supplies the collaboration heading and body. Contact links use `site.contactEmail`.
+
+`src/content/pages/people.md` supplies the People page title, subtitle, description and introductory text.
+
 ## 8. Relationship model and resolution
 
 | Source | Field | Target | Derived view |
@@ -411,7 +419,7 @@ After Phase 2 the README should document these with actual filenames and command
 | Permanently remove from current dataset | Delete source record; remove/reassign incoming references; delete unused public assets only after checking all references |
 | Add member | One Markdown record, optional approved headshot |
 | Change member projects | Edit their `projects` list; both pages update |
-| Graduate member | Change `status: alumni`; add known departure/employment details |
+| Graduate member | Change `status: alumni`; add approved degree, graduation year and departure/employment details when known |
 | Add scholarly output | Add one JSON object, associate project IDs |
 
 Preview with `npm run dev` and run `npm run validate`, `npm run check`, `npm run test`, and `npm run build`. Inspect the static result with `npm run preview`. Development CI on `astro-redesign` and applicable pull requests runs checks and a build. The first release requires separately authorized Pages settings and a reviewed production merge, followed by manual dispatch from `main`. Automatic deployment after approved updates to `main` can be considered in Phase 7. Removing content from the live site requires a successful replacement deployment. Deletion does not erase public Git history or caches.

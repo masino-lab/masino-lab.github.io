@@ -7,16 +7,22 @@ interface Props {
   image: ContentImage;
   filePath?: string;
   kind?: 'figure' | 'portrait' | 'thumbnail' | 'gallery';
+  sizes?: string;
 }
 
-const { image, filePath, kind = 'figure' } = Astro.props;
+const { image, filePath, kind = 'figure', sizes } = Astro.props;
 const src = await loadContentImage(filePath, image.src);
-const width = Math.min(src.width, kind === 'portrait' ? 420 : kind === 'thumbnail' ? 600 : 960);
+const width = Math.min(src.width, kind === 'portrait' ? 800 : kind === 'thumbnail' ? 600 : 960);
 const height = Math.round(src.height * width / src.width);
 const large = kind === 'gallery' && (src.format === 'svg' ? src.src : (await getImage({
   src, width: Math.min(src.width, 1600), format: 'webp',
 })).src);
 const caption = kind === 'thumbnail' ? undefined : image.caption;
+const fullFigure = kind === 'figure' ? src.src : undefined;
+const portrait = kind === 'portrait';
+const responsiveFigure = (fullFigure || portrait) && src.format !== 'svg';
+const candidates = portrait ? [240, 320, 420, 640] : [320, 480, 640];
+const widths = responsiveFigure ? [...candidates.filter((size) => size < width), width] : undefined;
 ---
 
 <figure class:list={['figure', `figure-${kind}`]}>
@@ -25,12 +31,21 @@ const caption = kind === 'thumbnail' ? undefined : image.caption;
       <Image {src} {width} {height} alt={image.alt} layout={src.format === 'svg' ? undefined : 'constrained'} />
     </a>
   ) : (
-    <Image {src} {width} {height} alt={image.alt} layout={src.format === 'svg' ? undefined : 'constrained'} />
+    <Image
+      {src} {width} {height} {widths} {sizes} alt={image.alt}
+      layout={src.format === 'svg' ? undefined : 'constrained'}
+      format={responsiveFigure ? 'webp' : undefined}
+      quality={responsiveFigure ? (portrait ? 88 : 92) : undefined}
+      fit={fullFigure || portrait ? 'contain' : undefined}
+    />
   )}
-  {(caption || image.credit) && (
+  {(caption || image.credit || fullFigure) && (
     <figcaption>
       {caption && <span>{caption}</span>}
       {image.credit && <small>{image.credit}</small>}
+      {fullFigure && (
+        <a class="figure-original" href={fullFigure} aria-label={`View full-size figure: ${image.alt}`}>View full-size figure</a>
+      )}
     </figcaption>
   )}
 </figure>

@@ -1,6 +1,6 @@
 # Masino Lab website — Site plan
 
-**Status:** Owner-approved architecture, homepage narrative, and Phase 3 visual direction
+**Status:** Owner-approved architecture, homepage narrative, and Phase 3 and 4 visual direction
 
 **Target domain:** https://masinolab.com/  
 **Companion website:** https://aaronmasino.com/  
@@ -54,7 +54,7 @@ Primary navigation order: Research, People, Gallery, News. Lab name links to Hom
 ### Research
 
 - One browsable page with stable project anchors (`/research/#project-<id>`). No separate detail routes initially.
-- Show active projects first, followed by completed and archived projects in appropriately labeled historical sections; keep anchors accessible.
+- Show active and completed projects in one ordered portfolio with visible status labels. At wide widths, display the first two projects in a two-column row and subsequent projects in three columns. Use two columns at intermediate widths and one on narrow screens. Keep archived projects in a separate section with their existing anchors.
 - Each entry: title, short Markdown description, theme labels, optional illustration, associated current members and alumni (clearly labeled), scholarly publications, conference abstracts/presentations, optional software/data/project links and funding acknowledgments.
 - Derive personnel and outputs from shared records. Never maintain duplicate project member or publication lists.
 - Omit unavailable optional sections. Use one canonical scholarly output record per work/version where appropriate; keep preprints and peer-reviewed versions clearly distinguished.
@@ -63,7 +63,7 @@ Primary navigation order: Research, People, Gallery, News. Lab name links to Hom
 
 - PI profile, then current members in a responsive portrait/card grid; compact alumni section.
 - Show name, role, headshot (optional neutral fallback), short biography if supplied, project links, optional approved external profiles.
-- Alumni: former role, departure year and current position/institution where known; historical project associations may be retained. Omit missing employment information rather than guess.
+- Show alumni in a compact text-only list, newest graduation year first, with the degree, mentoring relationship, current position and institution when supplied. Retain approved historical project associations and link to approved external profiles.
 - Moving a member to alumni requires editing their existing record, not copying it.
 - Prefer authentic, approved portraits; do not use fabricated photographs of actual members.
 

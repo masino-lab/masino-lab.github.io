@@ -1,16 +1,19 @@
 ---
 import EmptyState from '../components/EmptyState.astro';
 import Hero from '../components/Hero.astro';
+import Markdown from '../components/Markdown.astro';
 import PersonCard from '../components/PersonCard.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getLabContent } from '../lib/site.ts';
 
-const { site, pi, current, alumni } = await getLabContent();
+const { site, pi, current, alumni, peoplePage } = await getLabContent();
+const title = peoplePage?.data.title ?? 'People';
 ---
 
-<SiteLayout {site} title="People" description={`Current members and alumni of ${site.name}.`} section="people">
-  <Hero title="People" intro="Lab members and alumni" />
+<SiteLayout {site} {title} description={peoplePage?.data.description ?? `Current members and alumni of ${site.name}.`} section="people">
+  <Hero {title} intro={peoplePage?.data.intro ?? 'Our researchers and alumni'} />
   <div class="wrap section page-sections">
+    {peoplePage && <Markdown collection="pages" id={peoplePage.id} />}
     {!pi && current.length === 0 && alumni.length === 0 && <EmptyState message="No member profiles have been posted." />}
     {pi && (
       <section>
@@ -29,9 +32,9 @@ const { site, pi, current, alumni } = await getLabContent();
     {alumni.length > 0 && (
       <section>
         <h2>Alumni</h2>
-        <div class="card-grid grid-two">
-          {alumni.map((person) => <PersonCard {person} mode="alumni" />)}
-        </div>
+        <ul class="alumni-list" role="list">
+          {alumni.map((person) => <li><PersonCard {person} mode="alumni" /></li>)}
+        </ul>
       </section>
     )}
   </div>

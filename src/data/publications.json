@@ -1,1 +1,123 @@
-[]
+[
+  {
+    "id": "phenognet-amia-2026",
+    "type": "presentation",
+    "title": "PhenoGnet: A Graph Contrastive Learning Framework for Rare Disease Similarity Prediction",
+    "published": true,
+    "authors": [
+      "Ranga Baminiwatte",
+      "Kazi Jewel Rana",
+      "Aaron J. Masino"
+    ],
+    "year": 2026,
+    "date": "2026-11-09",
+    "venue": "AMIA Annual Symposium",
+    "citationDetails": "Accepted full paper presented orally; proceedings publication forthcoming.",
+    "projects": [
+      "phenognet"
+    ],
+    "relatedOutputs": [
+      
+    ],
+    "links": [
+      {
+        "label": "arXiv preprint",
+        "url": "https://arxiv.org/abs/2509.14037"
+      }
+    ]
+  },
+  
+  {
+    "id": "biomosaic-amia-2026",
+    "type": "poster",
+    "title": "An Extensible Open Pipeline for Biomedical Knowledge Graph Builds",
+    "published": true,
+    "authors": [
+      "Kazi Jewel Rana",
+      "Aaron J. Masino"
+    ],
+    "year": 2026,
+    "date": "2026-11-10",
+    "venue": "AMIA Annual Symposium",
+    "citationDetails": "Poster 348; accepted abstract and poster presentation.",
+    "projects": [
+      "biomosaic"
+    ],
+    "links": [
+      {
+        "label": "AMIA program",
+        "url": "https://amia.secure-platform.com/symposium/solicitations/102018/sessiongallery/95397"
+      }
+    ]
+  },
+  {
+    "id": "shared-phenotype-discovery-icmla-2024",
+    "type": "conference-proceeding",
+    "title": "Automated Shared Phenotype Discovery in Undiagnosed Cohorts for Rare Disease Research",
+    "published": true,
+    "authors": [
+      "Aaron J. Masino",
+      "Ranga Baminiwatte"
+    ],
+    "year": 2024,
+    "venue": "International Conference on Machine Learning and Applications (ICMLA)",
+    "citationDetails": "pp. 1025–1030",
+    "doi": "10.1109/ICMLA61862.2024.00154",
+    "pmid": "40191800",
+    "projects": [
+      "shared-phenotype-discovery"
+    ]
+  },
+  {
+    "id": "infomedex-frontiers-2026",
+    "type": "journal-article",
+    "title": "InfoMedex: drug-drug interaction prediction via a multimodal CNN-transformer model",
+    "published": true,
+    "authors": [
+      "Andrew Disharoon",
+      "Shifi Pasupuleti",
+      "Clark Thurston",
+      "Matt Fiore",
+      "Sadie McKenzie",
+      "Alysia Smith",
+      "Aaron J. Masino"
+    ],
+    "year": 2026,
+    "date": "2026-08-12",
+    "venue": "Frontiers in Drug Safety and Regulation",
+    "citationDetails": "6:1841035",
+    "doi": "10.3389/fdsfr.2026.1841035",
+    "pmid": "42657063",
+    "url": "https://www.frontiersin.org/journals/drug-safety-and-regulation/articles/10.3389/fdsfr.2026.1841035/full",
+    "projects": [
+      "infomedex"
+    ]
+  },
+  {
+    "id": "clinically-aligned-sepsis-jamia-open-2025",
+    "type": "journal-article",
+    "title": "Aligning prediction models with clinical information needs: infant sepsis case study",
+    "published": true,
+    "authors": [
+      "Lusha Cao",
+      "Aaron J. Masino",
+      "Mary Catherine Harris",
+      "Lyle H. Ungar",
+      "Gerald Shaeffer",
+      "Alexander Fidel",
+      "Elease McLaurin",
+      "Lakshmi Srinivasan",
+      "Dean J. Karavite",
+      "Robert W. Grundmeier"
+    ],
+    "year": 2025,
+    "date": "2025-03-07",
+    "venue": "JAMIA Open",
+    "citationDetails": "8(2):ooaf015",
+    "doi": "10.1093/jamiaopen/ooaf015",
+    "pmid": "40059975",
+    "projects": [
+      "clinically-aligned-predictive-modeling"
+    ]
+  }
+]

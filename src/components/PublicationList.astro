@@ -1,6 +1,7 @@
 ---
 import Links from './Links.astro';
-import { citationUrl, outputLabels, type LabContent } from '../lib/resolve.ts';
+import { doiUrl, outputLabels, pubMedUrl, type LabContent } from '../lib/resolve.ts';
+import { displayDate } from '../lib/site.ts';
 
 type Output = LabContent['projects'][number]['outputs'][number];
 
@@ -20,21 +21,24 @@ const groups = [
   <section class="project-related">
     <h4>{title}</h4>
     <ul class="citation-list">
-      {entries.map(({ anchor, data, related }) => {
-        const url = citationUrl(data);
-        const details = [data.year, data.venue, data.citationDetails].filter(Boolean).join(' · ');
-        return (
-          <li id={anchor}>
-            <span class="record-label">{outputLabels[data.type]}</span>
-            <p class="citation-title">{url ? <a href={url}>{data.title}</a> : data.title}</p>
-            <p>{data.authors.join(', ')}. {details}.</p>
-            <Links links={[
-              ...data.links.filter((link) => link.url !== url),
-              ...related.map((output) => ({ label: output.data.title, url: output.href })),
-            ]} />
-          </li>
-        );
-      })}
+      {entries.map(({ anchor, data, related }) => (
+        <li id={anchor}>
+          <span class="record-label">{outputLabels[data.type]}</span>
+          <p class="citation-title">{data.url ? <a href={data.url}>{data.title}</a> : data.title}</p>
+          <p class="citation-authors">{data.authors.join(', ')}</p>
+          <p class="citation-metadata">
+            {data.venue && <>{data.venue} · </>}
+            {data.date ? <time datetime={data.date}>{displayDate(data.date)}</time> : data.year}
+          </p>
+          {data.citationDetails && <p class="citation-metadata">{data.citationDetails}</p>}
+          <Links links={[
+            ...(data.doi ? [{ label: `DOI ${data.doi}`, url: doiUrl(data.doi) }] : []),
+            ...(data.pmid ? [{ label: `PubMed ${data.pmid}`, url: pubMedUrl(data.pmid) }] : []),
+            ...data.links,
+            ...related.map((output) => ({ label: output.data.title, url: output.href })),
+          ].filter((link) => link.url !== data.url)} />
+        </li>
+      ))}
     </ul>
   </section>
 ))}

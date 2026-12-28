@@ -64,6 +64,14 @@ function compareOrder(a?: number, b?: number) {
 }
 const projectStatuses = ['active', 'completed', 'archived'] as const;
 
+export function compareProjectOrder(a: RecordView<'projects'>, b: RecordView<'projects'>) {
+  return compareOrder(a.data.order, b.data.order) || compareText(a.data.title, b.data.title) || compare(a.id, b.id);
+}
+
+function comparePersonOrder(a: RecordView<'people'>, b: RecordView<'people'>) {
+  return compareOrder(a.data.order, b.data.order) || compareText(a.data.name, b.data.name) || compare(a.id, b.id);
+}
+
 function publicRecords<T extends { data: { published: boolean } }>(records: T[]) {
   return records.filter((record) => record.data.published);
 }
@@ -109,10 +117,13 @@ export const categoryLabels: Record<Content<'news'>['category'], string> = {
   personnel: 'Personnel', graduation: 'Graduation', software: 'Software', 'lab-event': 'Lab event', other: 'News',
 };
 
+export const doiUrl = (doi: string) => `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}`;
+export const pubMedUrl = (pmid: string) => `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
+
 export function citationUrl(data: Content<'publications'>) {
   if (data.url) return data.url;
-  if (data.doi) return `https://doi.org/${data.doi.split('/').map(encodeURIComponent).join('/')}`;
-  if (data.pmid) return `https://pubmed.ncbi.nlm.nih.gov/${data.pmid}/`;
+  if (data.doi) return doiUrl(data.doi);
+  if (data.pmid) return pubMedUrl(data.pmid);
 }
 
 export function resolveContent(records: ContentData) {
@@ -120,11 +131,9 @@ export function resolveContent(records: ContentData) {
   const pages = index(records.pages);
   const projects = publicRecords(records.projects).sort((a, b) =>
     projectStatuses.indexOf(a.data.status) - projectStatuses.indexOf(b.data.status) ||
-    compareOrder(a.data.order, b.data.order) || compareText(a.data.title, b.data.title) || compare(a.id, b.id),
+    compareProjectOrder(a, b),
   );
-  const people = publicRecords(records.people).sort((a, b) =>
-    compareOrder(a.data.order, b.data.order) || compareText(a.data.name, b.data.name) || compare(a.id, b.id),
-  );
+  const people = publicRecords(records.people).sort(comparePersonOrder);
   const themes = publicRecords(records.themes).sort((a, b) =>
     compareOrder(a.data.order, b.data.order) || compareText(a.data.title, b.data.title) || compare(a.id, b.id),
   );
@@ -165,10 +174,15 @@ export function resolveContent(records: ContentData) {
     home: pages.get('home'),
     biomedical: pages.get('biomedical-science'),
     collaboration: pages.get('collaboration'),
+    research: pages.get('research'),
+    researchCollaboration: pages.get('research-collaboration'),
+    peoplePage: pages.get('people'),
     homeThemes: themes.filter((theme) => theme.data.showOnHome),
     pi: pi && personView(pi),
     current: people.filter((person) => person.data.status === 'current' && person.id !== pi?.id).map(personView),
-    alumni: people.filter((person) => person.data.status === 'alumni').map(personView),
+    alumni: people.filter((person) => person.data.status === 'alumni')
+      .sort((a, b) => (b.data.graduationYear ?? 0) - (a.data.graduationYear ?? 0) || comparePersonOrder(a, b))
+      .map(personView),
     projects: projects.map((project) => ({
       ...project,
       themes: linked(project.data.themes, themeIndex),

@@ -2,7 +2,7 @@
   {
     "id": "knowledge-informed-ai",
     "title": "Knowledge-informed representation learning",
-    "description": "We investigate how structured scientific knowledge, including ontologies, biological networks, and known relationships, can inform computational representations, model architectures, and learning objectives. Our objective is to develop scientifically meaningful representations that enable effective learning when observational data alone are insufficient.",
+    "description": "We investigate how structured scientific knowledge, including ontologies, biological networks, and known relationships, can inform computational representations, model architectures, and learning objectives. Our goal is to develop scientifically meaningful representations that enable effective learning when observational data alone are insufficient.",
     "published": true,
     "showOnHome": true,
     "order": 10,

@@ -16,6 +16,7 @@ test('valid editor data resolves once into project, person, output, news and gal
   const { records } = await readSource(directory);
   const model = resolveContent(records);
   assert.equal(model.pi?.id, 'fixture-elena');
+  assert.ok(!model.current.some(({ id }) => id === model.pi?.id));
   const first = model.projects[0];
   assert.equal(first.id, 'fixture-structured');
   assert.ok(first.people.some((person) => person.id === 'fixture-riley' && person.data.status === 'alumni'));
@@ -127,6 +128,55 @@ test('lifecycle changes preserve relationships and missing optional fields are v
   elena.data.status = 'alumni';
   assert.equal(resolveContent(records).pi, undefined);
   assert.match(checkReferences(records, 'error')[0].message, /must be current/);
+});
+
+test('alumni sort by graduation year, then explicit order, case-insensitive name and ID', async (t) => {
+  const { directory, dispose } = await fixtureWorkspace();
+  t.after(dispose);
+  const { records } = await readSource(directory);
+  const riley = records.people.find(({ id }) => id === 'fixture-riley')!;
+  riley.data.departed = 2025;
+  riley.data.order = 0;
+
+  for (const [id, name, graduationYear, order] of [
+    ['alumni-z', 'Alpha', 2024, undefined],
+    ['alumni-a', 'alpha', 2024, undefined],
+    ['alumni-b', 'Beta', 2024, undefined],
+    ['alumni-ordered', 'Zeta', 2024, 10],
+    ['alumni-new', 'Gamma', 2025, undefined],
+    ['alumni-old', 'Delta', 2022, 0],
+  ] as const) {
+    records.people.push({ ...riley, id, data: { ...riley.data, id, name, graduationYear, order } });
+  }
+  const sortedIds = () => resolveContent(records).alumni.map(({ id }) => id);
+  assert.deepEqual(sortedIds(), ['alumni-new', 'alumni-ordered', 'alumni-a', 'alumni-z', 'alumni-b', 'alumni-old', riley.id]);
+  riley.data.graduationYear = 2024;
+  assert.equal(sortedIds()[1], riley.id);
+});
+
+test('degree and graduation year validate independently as optional people fields', async (t) => {
+  const { directory, dispose } = await fixtureWorkspace();
+  t.after(dispose);
+  const file = 'src/content/people/fixture-riley.md';
+  const personFile = path.join(directory, file);
+  const source = await readFile(personFile, 'utf8');
+  for (const field of ['degree: "  Example degree  "', 'graduationYear: 2026']) {
+    await writeFile(personFile, source.replace('status: ', `${field}\nstatus: `));
+    const { records, issues } = await readCollection(directory, 'people');
+    assert.deepEqual(issues, []);
+    const data = records.find(({ id }) => id === 'fixture-riley')?.data;
+    assert.equal(data?.degree, field.startsWith('degree') ? 'Example degree' : undefined);
+    assert.equal(data?.graduationYear, field.startsWith('graduationYear') ? 2026 : undefined);
+  }
+
+  for (const value of ['"2026"', '26', '2026.5']) {
+    await writeFile(personFile, source.replace('status: ', `degree: "  "\ngraduationYear: ${value}\nstatus: `));
+    const { issues } = await readCollection(directory, 'people');
+    assert.deepEqual(issues.map(({ field, id, path, severity }) => ({ field, id, path, severity })), [
+      { field: 'degree', id: 'fixture-riley', path: file, severity: 'error' },
+      { field: 'graduationYear', id: 'fixture-riley', path: file, severity: 'error' },
+    ]);
+  }
 });
 
 test('strict errors identify the source, fields and JSON rows, including unpublished inputs', async (t) => {

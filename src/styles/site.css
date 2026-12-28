@@ -207,10 +207,29 @@ span.theme-icon::after { content: ""; position: absolute; inset: 0.34rem; border
 
 .page-sections { display: grid; gap: clamp(2rem, 5vw, 4rem); }
 .stack { display: grid; gap: clamp(1rem, 3vw, 1.75rem); }
-.project-card { padding: clamp(1.15rem, 3vw, 2.2rem); border-inline-start: 4px solid var(--link); }
-.project-intro { display: grid; gap: 1.5rem; }
-.project-intro.with-figure { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-.project-intro .prose { margin-top: 0.85rem; }
+.project-card { --card-padding: clamp(1rem, 2vw, 1.5rem); }
+.project-header {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.65rem 1rem;
+  padding: var(--card-padding);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--midnight);
+}
+.project-header h3 { color: var(--white); text-wrap: pretty; }
+.project-status {
+  align-self: start;
+  padding: 0.18rem 0.6rem;
+  border-radius: 1rem;
+  color: var(--white);
+  background: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.project-status-active { background: var(--link); }
+.project-copy { padding: var(--card-padding); }
+.project-copy .figure + .prose, .project-copy .theme-labels + .prose { margin-top: 1rem; }
 .project-funding { margin-top: 0.8rem; color: var(--muted); font-size: 0.92rem; }
 .project-related { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .theme-labels { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
@@ -221,19 +240,69 @@ span.theme-icon::after { content: ""; position: absolute; inset: 0.34rem; border
 .citation-list > li { padding-inline-start: 0.85rem; border-inline-start: 2px solid var(--brand-teal); }
 .citation-list p { margin: 0.18rem 0 0; }
 .citation-title { font-weight: 640; }
+.citation-authors, .citation-metadata { color: var(--muted); font-size: 0.94rem; }
 .record-label { color: var(--link); font-size: 0.84rem; font-weight: 650; }
 
 .person-card { overflow: hidden; }
-.person-pi { display: grid; grid-template-columns: minmax(10rem, 0.58fr) minmax(0, 1.42fr); max-width: 50rem; }
+.person-current { height: 100%; }
+.person-pi {
+  display: grid;
+  grid-template-columns: clamp(10rem, 21vw, 13.25rem) minmax(0, 1fr);
+  align-items: center;
+  max-width: 50rem;
+}
 .person-role { color: var(--link); font-weight: 640; }
+.person-meta { color: var(--muted); font-size: 0.92rem; }
+.person-copy > p + p { margin-top: 0.25rem; }
+.person-name h3 { text-wrap: pretty; }
 .person-projects { margin-top: 0.8rem; }
-.person-alumni:has(.figure-portrait) { display: grid; grid-template-columns: minmax(5rem, 0.45fr) minmax(0, 1.55fr); }
+.alumni-list {
+  max-width: 53rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.alumni-list > li + li { border-top: 1px solid var(--border); }
+.person-alumni { padding: clamp(1rem, 2.2vw, 1.5rem); overflow-wrap: anywhere; }
+.person-alumni .person-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+}
+.person-degree { font-weight: 650; }
+.person-employment { color: var(--muted); }
+.person-alumni .prose { margin-top: 0.65rem; }
+.person-profile-link {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 50%;
+  background: var(--tint);
+  text-decoration: none;
+}
+.person-profile-link:hover { background: var(--border); }
+.linkedin-icon {
+  display: grid;
+  place-items: center;
+  width: 1.13rem;
+  height: 1.13rem;
+  border-radius: 0.15rem;
+  background: var(--link);
+  color: var(--white);
+  font: 700 0.85rem/1 system-ui, sans-serif;
+}
 .muted { color: var(--muted); }
 .portrait-fallback {
   display: grid;
   place-items: center;
   min-height: 9rem;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: radial-gradient(circle, var(--paper) 0 37%, var(--border) 37% 54%, var(--tint) 54% 100%);
 }
@@ -262,9 +331,13 @@ span.theme-icon::after { content: ""; position: absolute; inset: 0.34rem; border
 .figure figcaption { color: var(--muted); font-size: 0.91rem; padding: 0.65rem 0.85rem 0.75rem; }
 .figure figcaption small { display: block; margin-top: 0.2rem; font-size: 0.82rem; }
 .figure-figure, .figure-gallery { overflow: hidden; align-self: start; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
+.figure-figure img { width: 100%; margin-inline: auto; background: var(--white); object-fit: contain; }
+.figure-figure figcaption { background: var(--paper); }
+.figure-original { display: table; padding-block: 0.28rem; margin-top: 0.2rem; font-weight: 650; }
 .figure-link { display: block; }
 .figure-link:focus-visible { outline-offset: -4px; }
-.figure-portrait img, .figure-thumbnail img { aspect-ratio: 16 / 10; object-fit: cover; }
+.figure-portrait img { aspect-ratio: 4 / 5; object-fit: contain; max-height: 256px; margin-inline: auto;}
+.figure-thumbnail img { aspect-ratio: 16 / 10; object-fit: cover; }
 .gallery-event h2 { margin-top: 0.28rem; }
 .grid-gallery { max-width: 65rem; }
 
@@ -294,18 +367,28 @@ span.theme-icon::after { content: ""; position: absolute; inset: 0.34rem; border
 .site-footer p { font-size: 0.92rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0.55rem 1.15rem; font-size: 0.92rem; }
 
+@media (min-width: 44rem) {
+  .project-header { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
 @media (max-width: 58rem) {
   .grid-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 43rem) {
-  .intro-section, .project-intro.with-figure { grid-template-columns: minmax(0, 1fr); }
+  .intro-section { grid-template-columns: minmax(0, 1fr); }
   .news-item { grid-template-columns: minmax(0, 1fr); }
   .header-inner { padding-block: 0.35rem; }
 }
 
 @media (max-width: 36rem) {
   .grid-two, .grid-three, .grid-gallery, .person-pi { grid-template-columns: minmax(0, 1fr); }
+  .person-pi > .figure-portrait, .person-pi > .portrait-fallback {
+    width: min(12rem, calc(100% - 2rem));
+    margin: 1rem 1rem 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
   .header-inner { display: block; }
   .site-nav { gap: 0.12rem; }
   .site-nav a { padding-inline: 0.58rem; }

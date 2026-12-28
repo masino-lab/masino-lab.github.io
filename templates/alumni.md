@@ -8,9 +8,14 @@ published: false
 status: alumni
 # joined: 2023
 # departed: 2025
+# degree: "Optional degree, program and institution"
+# graduationYear: 2026
 # currentPosition: "Optional verified position"
 # currentInstitution: "Optional verified institution"
 # projects: [approved-project-id]
+# links:
+#   - label: "LinkedIn"
+#     url: "https://example.org/alumnus"
 ---
 
 Optional approved biography. Remove this sentence if no biography is supplied.

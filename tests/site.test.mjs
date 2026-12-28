@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -29,6 +29,11 @@ async function filesUnder(directory) {
 
 async function htmlAt(directory, page = '') {
   return readFile(path.join(directory, 'dist', page, 'index.html'), 'utf8');
+}
+
+function articleAt(html, id) {
+  const start = html.indexOf(`id="${id}"`);
+  return start < 0 ? '' : html.slice(start, html.indexOf('</article>', start));
 }
 
 async function unusedPort() {
@@ -85,6 +90,16 @@ test('strict build rejects a dangling project before rendering, then emits only 
   assert.match(failed.output, /No matching project "fixture-decisions"/);
   await assert.rejects(readdir(path.join(directory, 'dist')), { code: 'ENOENT' });
   await writeFile(file, content);
+
+  const alumnus = path.join(directory, 'src/content/people/fixture-riley.md');
+  const unusedPortrait = 'alumni-unused-portrait.png';
+  await copyFile(path.join(directory, 'src/assets/projects/fixture-evidence-flow.png'), path.join(directory, 'src/assets/projects', unusedPortrait));
+  await writeFile(alumnus, (await readFile(alumnus, 'utf8')).replace('status: ', [
+    'degree: "Example degree, Example University"',
+    'graduationYear: 2025',
+    `image: {src: "../../assets/projects/${unusedPortrait}", alt: "Unused fixture portrait"}`,
+    'status: ',
+  ].join('\n')));
   const built = await npm(directory, 'run', 'build');
   assert.equal(built.status, 0, built.output);
 
@@ -93,11 +108,24 @@ test('strict build rejects a dangling project before rendering, then emits only 
   );
   assert.match(research, /id="project-fixture-structured"/);
   assert.match(research, /id="project-fixture-archive"/);
+  assert.match(research, /id="research-projects"[\s\S]*id="project-fixture-evaluation"[\s\S]*id="research-archive"[\s\S]*id="project-fixture-archive"/);
+  assert.match(research, /alt="Three abstract stages connected by lines"/);
+  assert.match(research, /Synthetic diagram for the project figure layout\./);
+  assert.match(research, /href="[^"]*fixture-evidence-flow[^"]*\.png"[^>]*>View full-size figure/);
+  assert.match(research, /href="[^"]*fixture-benchmark-diagram[^"]*\.svg"[^>]*>View full-size figure/);
   assert.match(research, /Riley Stone \(alumni\)/);
   assert.match(research, /A synthetic benchmark for integrating evidence/);
   assert.match(research, /id="project-fixture-structured--output-fixture-evidence-output"/);
   assert.match(research, /id="project-fixture-decisions--output-fixture-evidence-output"/);
   assert.match(people, /id="person-fixture-riley"/);
+  assert.equal((people.match(/id="person-fixture-elena"/g) ?? []).length, 1);
+  assert.match(articleAt(people, 'person-fixture-elena'), /portrait-fallback/);
+  const alumniCard = articleAt(people, 'person-fixture-riley');
+  assert.match(alumniCard, /Example degree, Example University · 2025/);
+  assert.match(alumniCard, /Lab member 2022–2024/);
+  assert.match(alumniCard, /href="\/research\/#project-fixture-structured"/);
+  assert.doesNotMatch(alumniCard, /<img|portrait-fallback|person-employment|person-profile-link/);
+  assert.match(articleAt(research, 'project-fixture-structured'), /href="\/people\/#person-fixture-riley"[^>]*>Riley Stone \(alumni\)/);
   assert.match(gallery, /id="event-fixture-gallery-only"/);
   assert.match(gallery, /alt="Illustrated display boards in a workshop room"/);
   assert.match(gallery, /A synthetic workshop display used to test gallery captions/);
@@ -113,6 +141,7 @@ test('strict build rejects a dangling project before rendering, then emits only 
   const files = await filesUnder(dist);
   assert.ok(files.some((file) => /fixture-workshop-boards.*\.webp$/.test(file)));
   assert.ok(files.some((file) => /fixture-benchmark-diagram.*\.svg$/.test(file)));
+  assert.ok(!files.some((file) => file.includes('alumni-unused-portrait')));
   assert.ok(files.every((file) => !/sentinel|tests[\\/]|templates[\\/]|\.map$/.test(file)), files.join('\n'));
   const texts = await Promise.all(files.filter((file) => /\.(html|xml|json|txt|js|css)$/.test(file)).map((file) =>
     readFile(path.join(dist, file), 'utf8'),
@@ -151,7 +180,8 @@ test('fixture-free build shows the approved homepage, empty records and only int
   const headings = [...home.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
   assert.deepEqual(headings, ['Our mission', 'Research directions', 'AI in biomedical science', 'Latest news', 'Collaborate with us']);
   assert.equal((home.match(/class="card theme-card"/g) ?? []).length, 3);
-  assert.doesNotMatch(home, /mailto:|class="card home-news-card"/);
+  assert.match(home, /href="mailto:amasino@clemson.edu">Contact us/);
+  assert.doesNotMatch(home, /class="card home-news-card"/);
   assert.match(home, /loading="eager"[^>]*fetchpriority="high"|fetchpriority="high"[^>]*loading="eager"/);
   const fullImage = home.match(/href="\/([^"]+\.webp)">View full-size research illustration/)?.[1];
   assert.ok(fullImage && files.includes(fullImage));
@@ -194,6 +224,32 @@ async function verifyLiveEdits(server, directory) {
   await writeFile(projectFile, projectText);
   await server.until('/people/', (html) => html.includes(projectLink), 'Restored project is missing from person links');
 
+  const additionalId = 'fixture-new-project';
+  const additionalFile = path.join(directory, `src/content/projects/${additionalId}.md`);
+  const additional = projectText.replace(projectId, additionalId)
+    .replace('Decision policies under uncertainty', 'Added research project')
+    .replace('order: 20', 'order: 5');
+  const cardOrder = (html) => [...html.matchAll(/<article[^>]*id="project-([a-z0-9-]+)"/g)].map((match) => match[1]);
+  await writeFile(additionalFile, additional);
+  await server.until('/research/', (html) => cardOrder(html)[0] === additionalId, 'New project did not take its ordered position');
+
+  await writeFile(projectFile, projectText.replace('order: 20', 'order: 1').replace('"active"', '"completed"'));
+  await server.until('/research/', (html) => {
+    const header = html.slice(html.indexOf(projectAnchor)).split('</header>', 1)[0];
+    return cardOrder(html)[0] === projectId && /<span[^>]*class="project-status"[^>]*>\s*Completed\s*<\/span>/.test(header);
+  }, 'The completed project did not reorder in the combined portfolio');
+  await writeFile(projectFile, projectText.replace('"active"', '"archived"'));
+  await server.until('/research/', (html) =>
+    html.indexOf(projectAnchor) > html.indexOf('id="research-archive"') && html.includes('id="research-archive"') &&
+    html.includes('id="project-fixture-decisions--output-fixture-evidence-output"'),
+  'Archiving moved or removed the established project/citation anchors incorrectly');
+  await server.until('/people/', (html) => html.includes(projectLink), 'Archiving removed a valid person link');
+  await writeFile(projectFile, projectText.replace('published: true', 'published: false'));
+  await server.until('/research/', (html) => !html.includes(projectAnchor), 'Unpublished project remained visible');
+  await server.until('/people/', (html) => !html.includes(projectLink), 'Unpublished project remained in person links');
+  await unlink(additionalFile);
+  await server.until('/research/', (html) => !cardOrder(html).includes(additionalId), 'Deleted fixture remained in the grid');
+
   const renamedTitle = 'Renamed experimental decision policies';
   await writeFile(projectFile, projectText.replace('Decision policies under uncertainty', renamedTitle));
   await rename(projectFile, renamedFile);
@@ -209,12 +265,29 @@ async function verifyLiveEdits(server, directory) {
   await unlink(projectFile);
 
   const personFile = path.join(directory, 'src/content/people/fixture-maya.md');
-  await writeFile(personFile, (await readFile(personFile, 'utf8')).replace('status: "current"', 'status: "alumni"'));
+  const alumna = (await readFile(personFile, 'utf8')).replace('status: "current"', 'status: "alumni"\ngraduationYear: 2024');
+  await writeFile(personFile, alumna);
   await server.until('/people/', (html) =>
     html.indexOf('id="person-fixture-maya"') > html.indexOf('<h2>Alumni</h2>') &&
     (html.match(/id="person-fixture-maya"/g) ?? []).length === 1,
   'Changing a member to alumni did not move the same person record');
   await server.until('/research/', (html) => html.includes('Maya Patel (alumni)'), 'The project roster did not label the member as alumni');
+
+  const anotherAlumnus = path.join(directory, 'src/content/people/fixture-riley.md');
+  const anotherProfile = (await readFile(anotherAlumnus, 'utf8')).replace('status: ', 'graduationYear: 2025\nstatus: ');
+  await writeFile(anotherAlumnus, anotherProfile);
+  const mayaFirst = (html) => html.indexOf('id="person-fixture-maya"') < html.indexOf('id="person-fixture-riley"');
+  await server.until('/people/', (html) => !mayaFirst(html), 'New graduation year did not promote the newer alumnus');
+  await writeFile(personFile, alumna.replace('graduationYear: 2024', 'graduationYear: 2026')
+    .replace('"fixture-structured"', '"fixture-decisions"'));
+  await server.until('/people/', (html) => mayaFirst(html) &&
+    articleAt(html, 'person-fixture-maya').includes('Graduated 2026') &&
+    articleAt(html, 'person-fixture-maya').includes(projectLink),
+  'Edited graduation year and project association did not update the person view');
+  await server.until('/research/', (html) =>
+    articleAt(html, 'project-fixture-decisions').includes('Maya Patel (alumni)') &&
+    !articleAt(html, 'project-fixture-structured').includes('Maya Patel (alumni)'),
+  'Updated alumni associations did not refresh both project rosters');
 
   const newsFile = path.join(directory, 'src/content/news/fixture-workshop.md');
   await writeFile(newsFile, (await readFile(newsFile, 'utf8')).replace('showInGallery: true', 'showInGallery: true\nshowOnHome: false'));

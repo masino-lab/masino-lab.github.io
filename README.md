@@ -1,6 +1,6 @@
 # Masino Lab website
 
-Astro source for [masinolab.com](https://masinolab.com/). Redesign work goes on `astro-redesign` in the existing repository. `main` serves the legacy site until the approved release. Phase 3 adds the approved homepage narrative, three research directions, and the Masino Lab visual identity.
+Astro source for [masinolab.com](https://masinolab.com/). Redesign work goes on `astro-redesign` in the existing repository. `main` serves the legacy site until the approved release. The redesign includes the approved homepage, research portfolio, and People page.
 
 ## Local setup
 
@@ -41,17 +41,25 @@ Copy the appropriate starter from [templates/](templates/) and replace all sampl
 | --- | --- |
 | Add a project | Copy `templates/project.md` to `src/content/projects/<id>.md`. Set the ID, title, lifecycle status, and description. Add themes and resources only where applicable. |
 | Add a member | Copy `templates/person.md` to `src/content/people/<id>.md`. Add optional biography, approved headshot, and project IDs. Choose the PI with `piId` in `src/data/site.json`. |
-| Move a member to alumni | Edit the existing record to `status: alumni`, retaining the ID and appropriate project links. See `templates/alumni.md` for optional fields. |
+| Move a member to alumni | Edit the existing record to `status: alumni`, retaining its ID and appropriate project links. Add approved `degree` and `graduationYear` when known. See `templates/alumni.md` for optional fields. |
 | Add news | Copy `templates/news.md` to `src/content/news/<id>.md`. Use a quoted calendar date and enter an approved summary or Markdown body for the news feed. |
 | Add a gallery-only event | Copy `templates/gallery-event.md` to the same news directory. Add a photo with approved alt text and caption, and enable `showInGallery`. Keep `showOnHome` and `showInNews` false for a gallery-only event. |
 | Add a scholarly output | Copy the JSON object in `templates/scholarly-output.json` into the array in `src/data/publications.json`. Replace all sample values, preserve author order, and include at least one valid project ID before publishing. |
 | Update the homepage | Edit `src/content/pages/home.md` for the mission, SEO description, hero intro and illustration details. Edit `biomedical-science.md` and `collaboration.md` in that directory for their respective sections. Keep each record ID. Edit the name, tagline, affiliation, approved contact email, and feed limit in `src/data/site.json`. |
 | Update research directions | Edit `src/data/research-themes.json`. Keep the approved IDs `knowledge-informed-ai`, `inference-under-incomplete-information`, and `sequential-decision-making` so project associations survive title changes. |
+| Update the Research narrative | Edit `src/content/pages/research.md` for the introduction and page metadata, and `src/content/pages/research-collaboration.md` for the collaboration section. Home, Research, and the footer share `contactEmail` in `src/data/site.json`. |
+| Update the People introduction | Edit `src/content/pages/people.md` for the introduction and page metadata. |
 | Retitle, hide, or archive | Edit the title and keep the ID. Set `published: false` to hide a record. Set a project’s `status` to `completed` or `archived` to keep its public history and anchor. |
 | Delist news from Home | Set `showOnHome: false`. The archive and gallery use independent flags. Eligible older news fills the slot automatically. |
 | Delete a record | Remove its source file or JSON object. Run validation to find incoming references, and remove or reassign each one. Remove an asset only after checking all records that use it. The next approved release removes the old public page content. |
 
 Keep IDs stable and use lowercase letters, digits, and single hyphens. Put approved photos and figures in `src/assets/people/`, `src/assets/projects/`, or `src/assets/gallery/` and refer to them from the Markdown file using relative paths such as `../../assets/gallery/event.jpg`. Keep meaningful alt text and credits where appropriate. Project membership comes from people records, and output and event associations come from their own records. The public views omit hidden targets and empty optional sections.
+
+Alumni appear in descending `graduationYear` order, with unknown years last. Use `order` to break a tie within a graduation year. Use `departed` for lab departure when known. Alumni entries are text-only, and optional employment and external links render when supplied. Confirm publication permission for portraits and retain source photos outside the repository.
+
+Active and completed projects share the Research grid. Set `order` to place projects in that grid. The first two ordered cards receive wider columns on desktop, and archived projects appear below in a separate section. Editing titles, order, or lifecycle status preserves links at `/research/#project-<id>`. Give each figure meaningful alt text and use its optional caption to explain the illustration. The card gives readers access to the full-size source.
+
+When the PhenoGnet AMIA proceedings are published, edit `phenognet-amia-2026` in `src/data/publications.json` in place. Change `type` from `presentation` to `conference-proceeding`, set the verified publication year/date, venue, and available DOI, PMID or article URL, and replace the forthcoming text in `citationDetails` with the final citation details. Keep the ID and `relatedOutputs` links to the distinct arXiv version. Keep a conference program URL under `links` with a descriptive label.
 
 ## Maintain the laboratory identity
 
