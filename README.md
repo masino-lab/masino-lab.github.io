@@ -1,6 +1,6 @@
 # Masino Lab website
 
-Astro source for [masinolab.com](https://masinolab.com/). Redesign work goes on `astro-redesign` in the existing repository. `main` serves the legacy site until the approved release. The redesign includes the homepage, research portfolio, People, News, and Gallery.
+Astro source for [masinolab.com](https://masinolab.com/). Make content updates on `astro-redesign` and publish approved updates from `main` through GitHub Actions. See [content editing recipes](#add-and-maintain-content) and [the manual publishing steps](#publish-a-routine-update).
 
 ## Local setup
 
@@ -37,14 +37,49 @@ Content add, edit, rename, and delete operations refresh the running dev server.
 
 Copy the appropriate starter from [templates/](templates/) and replace all sample values. Mark records `published: true` only after the wording, links, and media have been approved. Data may be visible in this public repository even while unpublished. Keep private information, sources, and original sensitive imagery outside the repository. The fixture images are synthetic, and the legacy hero and brand images are retained for review under `style/` and `resources/` outside the Astro asset pipeline.
 
+### Replace or add a picture
+
+1. Add the approved, web-ready image under `src/assets/`. Use `people/` for portraits, `projects/` for research figures, `gallery/` for event photos, and `hero/` for the homepage illustration. Strip unnecessary EXIF and GPS metadata from photos and confirm publication permission for any people or third-party material shown.
+2. Open the associated Markdown record. For a portrait, project figure, or hero, update `image.src`. For a Gallery photo, update the matching `src` in `photos`. Paths are relative to the record. For a portrait's new filename, for example, use `../../assets/people/example-member.webp`. If you replace the file with one of the same name and format, the path can stay as-is.
+3. Review the alt text, visible caption, and credit for the new image. Each Gallery photo needs a caption. If you retire the old file, search for its filename under `src/` before removing it. Preview the image in context and open its full-size link if the page provides one.
+
+### Add a research project
+
+1. Copy [the project template](templates/project.md) to `src/content/projects/<id>.md`. Choose a unique lowercase, hyphenated ID and use the same value in the filename and `id`. Keep that ID if you later retitle or archive the project.
+2. Set the title, choose `active`, `completed`, or `archived`, and write the description below the front matter. Add an approved figure, existing theme IDs from `src/data/research-themes.json`, and descriptive resource links where useful. An optional `order` positions the card within its section.
+3. To connect people, publications, or announcements, add the project ID to `projects` in the corresponding person, scholarly output, or news record. Research derives those lists from the linked records. Set `published: true` for the approved project and preview it at `/research/#project-<id>`.
+
+### Add a news announcement or gallery event
+
+1. Copy [the news template](templates/news.md) for an announcement or [the Gallery template](templates/gallery-event.md) for a photo event. Both go in `src/content/news/<id>.md`. Use a single record when the same event should appear on multiple pages.
+2. Set a unique ID, title, category, and a quoted date such as `"2026-11-15"` or `"2026-11"` when only the month is known. Write a short `summary` for Home and put any fuller announcement below the front matter. News and Home require a summary or body. You can add related project, person, and output IDs or a descriptive link to the source.
+3. Set `published: true` for approved content and set the flags for the views you want.
+
+| Where it appears | `showOnHome` | `showInNews` | `showInGallery` |
+| --- | --- | --- | --- |
+| Home and News | `true` | `true` | `false` |
+| News archive only | `false` | `true` | `false` |
+| Gallery only | `false` | `false` | `true` |
+| Home, News, and Gallery | `true` | `true` | `true` |
+
+4. For Gallery, add at least one approved photo under `src/assets/gallery/` and list each one under `photos` in display order. Uncomment the example photo block in the template if you use it. Here is the shape of one entry.
+
+   ```yaml
+   photos:
+     - src: "../../assets/gallery/example-event.webp"
+       alt: "Two lab members presenting a research poster"
+       caption: "Poster presentation at the symposium."
+   ```
+
+The Gallery groups all photos in the record under its event heading. The first photo also supplies the thumbnail when the event appears on Home or News. The homepage shows up to six of the newest eligible announcements by default, so older ones rotate off Home while their News archive entries stay visible.
+
+### Other common edits
+
 | Task | Edit |
 | --- | --- |
-| Add a project | Copy `templates/project.md` to `src/content/projects/<id>.md`. Set the ID, title, lifecycle status, and description. Add themes and resources only where applicable. |
 | Add a member | Copy `templates/person.md` to `src/content/people/<id>.md`. Add optional biography, approved headshot, and project IDs. Choose the PI with `piId` in `src/data/site.json`. |
 | Move a member to alumni | Edit the existing record to `status: alumni`, retaining its ID and appropriate project links. Add approved `degree` and `graduationYear` when known. See `templates/alumni.md` for optional fields. |
 | Update project relationships | Edit a person's or output's `projects` IDs, or an event's `projects`, `people`, and `outputs` IDs. The Research page derives its lists from those records. |
-| Add news | Copy `templates/news.md` to `src/content/news/<id>.md`. Use a quoted `"YYYY-MM-DD"` or `"YYYY-MM"` date and enter an approved summary or Markdown body for the news feed. |
-| Add a gallery-only event | Copy `templates/gallery-event.md` to the same news directory. Add a photo with approved alt text and caption, and enable `showInGallery`. Keep `showOnHome` and `showInNews` false for a gallery-only event. |
 | Add a scholarly output | Copy the JSON object in `templates/scholarly-output.json` into the array in `src/data/publications.json`. Replace all sample values, preserve author order, and include at least one valid project ID before publishing. |
 | Update the homepage | Edit `src/content/pages/home.md` for the mission, SEO description, hero intro and illustration details. Edit `biomedical-science.md` and `collaboration.md` in that directory for their respective sections. Keep each record ID. Edit the name, tagline, affiliation, approved contact email, and feed limit in `src/data/site.json`. |
 | Update research directions | Edit `src/data/research-themes.json`. Keep the approved IDs `knowledge-informed-ai`, `inference-under-incomplete-information`, and `sequential-decision-making` so project associations survive title changes. |
@@ -66,6 +101,59 @@ Active and completed projects share the Research grid. Set `order` to place proj
 When the PhenoGnet AMIA proceedings are published, edit `phenognet-amia-2026` in `src/data/publications.json` in place. Change `type` from `presentation` to `conference-proceeding`, set the verified publication year/date, venue, and available DOI, PMID or article URL, and replace the forthcoming text in `citationDetails` with the final citation details. Keep the ID and the distinct arXiv link. Use `relatedOutputs` if the preprint later has its own approved record.
 
 When validation reports a file, record ID, and field, correct that source field and rerun the command. Restore a missing relationship target or update every referencing record. For an image error, check the filename and case, the path relative to the Markdown file, and the required alt text or caption. Resolve duplicate IDs or publication identifiers at the source. After corrections, rerun all gates and review the generated site.
+
+## Publish a routine update
+
+### 1. Sync the development branch and edit
+
+From the repository root, check for work already in progress and fast-forward `astro-redesign` to the latest approved commits on `main`.
+
+```sh
+git status --short --branch
+git switch astro-redesign
+git fetch origin
+git merge --ff-only origin/main
+```
+
+If Git reports divergent commits or files that would be overwritten, preserve your edits and review the branch state before continuing. Make the content changes on `astro-redesign` using the recipes above.
+
+### 2. Preview and validate
+
+With the pinned Node environment active, run `npm run dev` and check the affected pages and links in the browser. Stop the dev server with Ctrl-C, then run the release checks.
+
+```sh
+npm run validate && npm run check && npm run test && npm run build
+```
+
+Review the generated build with `npm run preview`. Fix any failing check before committing the update.
+
+### 3. Commit, push, and merge after checks pass
+
+Stage the exact records and assets you intend to publish, including any newly added image. Substitute your actual paths and a short message in this example.
+
+```sh
+git status --short
+git add -- "path/to/record.md" "path/to/image.webp"
+git diff --cached --stat
+git diff --cached
+git commit -m "Update lab website content"
+git push origin astro-redesign
+```
+
+1. In the repository's **Actions** tab, open **Validate Astro site** and wait for the run for your newest commit on `astro-redesign` to pass. [Validation workflow](https://github.com/masino-lab/masino-lab.github.io/actions/workflows/ci.yml)
+2. Open the branch comparison. Confirm **base** is `main`, the branch receiving the update, and **compare** is `astro-redesign`, the branch with your changes. If a pull request already exists for these branches, open it. Your latest push updates it automatically. [Compare branches](https://github.com/masino-lab/masino-lab.github.io/compare/main...astro-redesign?quick_pull=1)
+3. If you're opening a new PR, click **Create pull request** on the comparison page if the form is collapsed. Enter a title such as “Update lab member portrait and profile link,” briefly describe what changed, and click **Create pull request** below the form.
+4. On the PR, open **Files changed** and confirm the full update is present. For a new portrait filename, look for both the image under `src/assets/people/` and the Markdown record that points to it under `src/content/people/`. Open **Checks** and wait for **Validate Astro site / checks** to pass. If a check fails, fix the issue and push to `astro-redesign`. The PR updates and runs the checks again.
+5. Return to **Conversation**. Use the standard **Merge pull request** option and click **Confirm merge**. GitHub will mark the PR **Merged**. Keep `astro-redesign` for the next update. The live site updates after the next successful deployment.
+
+### 4. Run the manual deployment and verify the live site
+
+1. On the merged PR’s **Conversation** tab, find the line that says **merged commit … into main**. Click the short commit ID in that line. On the commit page, copy the full 40-character SHA from the commit details or from the end of the URL after `/commit/`. If you use the terminal, run `git fetch origin` and then `git rev-parse origin/main`. Verify that the SHA matches the merge commit you intend to publish.
+2. Open **Actions → Release Astro site to GitHub Pages** and click **Run workflow**. In the form, select `main` under **Use workflow from**. Paste the 40-character SHA into **Full SHA of the reviewed main commit** (`release_sha`), then click **Run workflow** at the bottom of the form. [Production workflow](https://github.com/masino-lab/masino-lab.github.io/actions/workflows/deploy.yml)
+3. Open the new workflow run. Confirm it shows `main` and the merge commit you selected. Wait for both **build** and **deploy** to show green check marks. If a job fails, open it and inspect its first failing step. [Failed runs and rollback](#failed-runs-and-rollback)
+4. Refresh the affected live pages and check the specific change. For a portrait update, check the new image on **People** and open any profile link you added. For a new project, gallery event, or news item, check that it appears on each intended page and that its links and images open. [Live site](https://masinolab.com/)
+
+GitHub Pages already uses GitHub Actions for the custom domain. A routine release uses the existing Pages and DNS settings.
 
 ## Maintain the laboratory identity
 
@@ -96,8 +184,8 @@ The following steps apply to `masino-lab/masino-lab.github.io`. Each public or p
 - If aborting before the Astro merge, restore the recorded legacy branch and folder source if it was switched. If aborting after the merge, restore the legacy publishing tree on `main` with an approved forward revert or restore commit, compare it with the checkpoint, then reselect the recorded legacy branch and folder. Wait for the legacy Pages deployment to succeed and verify the live homepage and redirects. Keep the custom-domain configuration and DNS in place.
 - After a successful Astro launch, roll back a bad update through a reviewed revert on `main`. While deployment remains manual, dispatch the release workflow using the new revert commit's full SHA. Verify the replacement deployment and affected routes.
 
-### Routine updates after launch
+### Future deployment automation
 
-Make and preview approved edits locally. Run the documented checks, review the staged diff and public asset permissions, then commit the intended files and open a PR from a development branch. Require the hosted **Validate Astro site / checks** result and review before merging into `main`. Keep the release manual for the first launch. After a stable release and separate approval, use protected `main`, required PR checks and review, and a production workflow triggered by updates to `main` that repeats the same build and validation gates before publishing to the same environment. Retain deployment serialization and the reviewed revert procedure.
+Production deployment remains manual. After a stable release and separate approval, use protected `main`, required PR checks and review, and a production workflow triggered by updates to `main` that repeats the same build and validation gates before publishing to the same environment. Retain deployment serialization and the reviewed revert procedure.
 
 For the architecture and content contract, see [SITE_PLAN.md](SITE_PLAN.md) and [CONTENT_MODEL.md](CONTENT_MODEL.md). For Pages behavior, see [publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), and [custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
